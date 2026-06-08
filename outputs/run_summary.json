@@ -1,0 +1,22 @@
+{
+  "status": "success",
+  "panorama": {
+    "panorama_stitched": "outputs/panorama_stitched.png",
+    "panorama_enhanced": "outputs/panorama_enhanced.png",
+    "prompt": "outputs/ai_panorama_prompt.txt",
+    "method": "tile_mosaic_plus_ai_enhancement"
+  },
+  "understanding": {
+    "objects_json": "outputs/objects.json",
+    "dimensions_json": "outputs/dimensions.json",
+    "depth_map": "outputs/depth_map.png",
+    "heat_map": "outputs/heat_map.png",
+    "segmentation_preview": "outputs/segmentation_preview.png",
+    "depth_method": "heuristic_pseudo_depth"
+  },
+  "object_count": 40,
+  "scene": {
+    "scene_glb": "outputs/parnham_scene.glb",
+    "scene_metadata": "outputs/scene_metadata.json"
+  }
+}

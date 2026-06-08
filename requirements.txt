@@ -1,0 +1,9 @@
+numpy
+opencv-python
+Pillow
+shapely
+trimesh
+scikit-image
+matplotlib
+requests
+pyproj

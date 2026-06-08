@@ -1,0 +1,9 @@
+# Optional heavier tools
+osmnx
+geopandas
+openai
+torch
+transformers
+diffusers
+accelerate
+segment-anything

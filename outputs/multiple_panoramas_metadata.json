@@ -1,0 +1,57 @@
+{
+  "places": [
+    {
+      "place_id": 1,
+      "name": "Main Location Center",
+      "lat": 50.800689,
+      "lon": -2.7451297,
+      "type": "center",
+      "panorama_raw": "outputs/panorama_place_1_center.png",
+      "panorama_enhanced": "outputs/panorama_place_1_center_enhanced.png",
+      "streetview_geometry": "outputs/streetview_geometry_place_1.png",
+      "streetview_synthesized": "outputs/streetview_synthesized_place_1.png"
+    },
+    {
+      "place_id": 2,
+      "name": "Building 1 (house)",
+      "lat": 50.80395334,
+      "lon": -2.74349094,
+      "type": "building",
+      "panorama_raw": "outputs/panorama_place_2_building.png",
+      "panorama_enhanced": "outputs/panorama_place_2_building_enhanced.png",
+      "streetview_geometry": "outputs/streetview_geometry_place_2.png"
+    },
+    {
+      "place_id": 3,
+      "name": "Building 2 (house)",
+      "lat": 50.79991050454546,
+      "lon": -2.746148077272727,
+      "type": "building",
+      "panorama_raw": "outputs/panorama_place_3_building.png",
+      "panorama_enhanced": "outputs/panorama_place_3_building_enhanced.png",
+      "streetview_geometry": "outputs/streetview_geometry_place_3.png",
+      "streetview_synthesized": "outputs/streetview_synthesized_place_3.png"
+    },
+    {
+      "place_id": 4,
+      "name": "Building 3 (farm_auxiliary)",
+      "lat": 50.79863077142857,
+      "lon": -2.7395832285714286,
+      "type": "building",
+      "panorama_raw": "outputs/panorama_place_4_building.png",
+      "panorama_enhanced": "outputs/panorama_place_4_building_enhanced.png",
+      "streetview_geometry": "outputs/streetview_geometry_place_4.png",
+      "streetview_synthesized": "outputs/streetview_synthesized_place_4.png"
+    },
+    {
+      "place_id": 5,
+      "name": "Building 4 (yes)",
+      "lat": 50.798717816666674,
+      "lon": -2.740101016666667,
+      "type": "building",
+      "panorama_raw": "outputs/panorama_place_5_building.png",
+      "panorama_enhanced": "outputs/panorama_place_5_building_enhanced.png",
+      "streetview_geometry": "outputs/streetview_geometry_place_5.png"
+    }
+  ]
+}

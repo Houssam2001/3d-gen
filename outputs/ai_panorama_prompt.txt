@@ -1,0 +1,1 @@
+Enhance this satellite panorama without changing geometry. Remove labels/UI. Preserve building footprints, roads, water and vegetation. Do not invent major buildings.
