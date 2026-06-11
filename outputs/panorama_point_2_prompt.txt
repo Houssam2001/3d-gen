@@ -1,5 +1,5 @@
-Synthesize a 360-degree street-view panorama for point 2 at coordinates Lat=50.799930, Lon=-2.744600.
+Synthesize a 360-degree street-view panorama for point 2 at coordinates Lat=50.799061, Lon=-2.746182.
 Use the polar warped satellite geometry as the spatial guide (roads, lawns, building footprints).
-Inject details, textures, and facades from the reference ground photo: Parnham_House_-_geograph.org.uk_-_1178676.jpg.
+Inject details, textures, and facades from the reference ground photo: Parnham_House_near_Beaminster_-_geograph.org.uk_-_6457343.jpg.
 Classified purpose: Ground/Street-Level Photo.
 Ensure the perspective is realistic, horizontal yaw sweep covers 360 degrees, and lighting matches.

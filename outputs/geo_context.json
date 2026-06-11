@@ -1,173 +1,39 @@
 {
-  "lat": 50.800689,
-  "lon": -2.7451297,
-  "area_width_m": 1000.0,
-  "area_height_m": 717.0,
-  "image_width_px": 2048,
-  "image_height_px": 1469,
-  "metres_per_pixel_x": 0.48828125,
-  "metres_per_pixel_y": 0.48808713410483323,
+  "lat": 50.7999155,
+  "lon": -2.7461415,
+  "area_width_m": 140.92066436413953,
+  "area_height_m": 219.94186772281603,
+  "image_width_px": 768,
+  "image_height_px": 768,
+  "metres_per_pixel_x": 0.18349044839080667,
+  "metres_per_pixel_y": 0.2863826402640834,
   "osm_buildings": [
-    {
-      "osm_id": "way/301975551",
-      "geometry_wkt": "POLYGON ((-2.7434087 50.8038847, -2.7436854 50.8039716, -2.7436123 50.8040572, -2.7433396 50.8039685, -2.7434087 50.8038847))",
-      "height": null,
-      "building_levels": null,
-      "building": "house"
-    },
     {
       "osm_id": "way/491758385",
       "geometry_wkt": "POLYGON ((-2.7463269 50.8003068, -2.7458296 50.8001624, -2.7458905 50.8000919, -2.7460123 50.8001336, -2.7460224 50.8001143, -2.7459818 50.8000951, -2.7460072 50.8000598, -2.7460427 50.8000758, -2.7460579 50.8000438, -2.7459514 50.8000117, -2.7460021 50.799954, -2.7460782 50.7999796, -2.7461138 50.7999315, -2.7458854 50.7998641, -2.7459412 50.799784, -2.7460072 50.799816, -2.7460326 50.7997872, -2.7459767 50.7997711, -2.7460173 50.7997038, -2.7460579 50.7997198, -2.7461138 50.7996589, -2.7460478 50.7996428, -2.7460732 50.799614, -2.7460376 50.7995979, -2.7460884 50.7995273, -2.7463827 50.7996268, -2.7463269 50.7996941, -2.7463726 50.7997006, -2.7462812 50.7998032, -2.7462102 50.799784, -2.7461899 50.7998192, -2.7463421 50.7998641, -2.7463015 50.7999123, -2.7462406 50.799893, -2.7461594 50.7999989, -2.7462457 50.8000245, -2.7463929 50.7998481, -2.7464842 50.7998802, -2.7464538 50.7999187, -2.7463445 50.8000563, -2.7463086 50.8000453, -2.7461895 50.8001875, -2.7463663 50.8002514, -2.7463269 50.8003068))",
       "height": null,
       "building_levels": null,
       "building": "house"
-    },
-    {
-      "osm_id": "way/1356006667",
-      "geometry_wkt": "POLYGON ((-2.7395922 50.7985345, -2.7395348 50.7986723, -2.7398352 50.7987223, -2.7398167 50.7987667, -2.7393178 50.7986836, -2.7393937 50.7985015, -2.7395922 50.7985345))",
-      "height": null,
-      "building_levels": null,
-      "building": "farm_auxiliary"
-    },
-    {
-      "osm_id": "way/1356006668",
-      "geometry_wkt": "POLYGON ((-2.7400578 50.7986853, -2.7402194 50.7987162, -2.7401921 50.7987732, -2.7400305 50.7987423, -2.7400485 50.7987046, -2.7400578 50.7986853))",
-      "height": null,
-      "building_levels": null,
-      "building": "yes"
-    },
-    {
-      "osm_id": "way/1356006669",
-      "geometry_wkt": "POLYGON ((-2.7399156 50.7986792, -2.7400008 50.798501, -2.7401041 50.7985207, -2.7400819 50.7985672, -2.7401115 50.7985729, -2.7400578 50.7986853, -2.7400485 50.7987046, -2.7399156 50.7986792))",
-      "height": null,
-      "building_levels": null,
-      "building": "yes"
-    },
-    {
-      "osm_id": "way/1356006670",
-      "geometry_wkt": "POLYGON ((-2.7392502 50.7982404, -2.7391932 50.7982311, -2.7392314 50.7981378, -2.7392884 50.7981471, -2.7392502 50.7982404))",
-      "height": null,
-      "building_levels": null,
-      "building": "yes"
-    },
-    {
-      "osm_id": "way/1356006671",
-      "geometry_wkt": "POLYGON ((-2.739552 50.798379, -2.7393964 50.798357, -2.739461 50.7981747, -2.7396166 50.7981968, -2.739552 50.798379))",
-      "height": null,
-      "building_levels": null,
-      "building": "yes"
-    },
-    {
-      "osm_id": "way/1356006672",
-      "geometry_wkt": "POLYGON ((-2.7400065 50.7984923, -2.7396438 50.7984301, -2.7396669 50.7983764, -2.7398181 50.7984024, -2.7400296 50.7984386, -2.7400065 50.7984923))",
-      "height": null,
-      "building_levels": null,
-      "building": "farm_auxiliary"
-    },
-    {
-      "osm_id": "way/1356006673",
-      "geometry_wkt": "POLYGON ((-2.7398987 50.7982147, -2.7398181 50.7984024, -2.7396669 50.7983764, -2.7396159 50.7983677, -2.7396965 50.79818, -2.7398987 50.7982147))",
-      "height": null,
-      "building_levels": null,
-      "building": "farm_auxiliary"
     }
   ],
   "downloaded_tiles": [
+    "cache/tiles/z18_x129071_y87989.jpg",
     "cache/tiles/z18_x129072_y87989.jpg",
     "cache/tiles/z18_x129073_y87989.jpg",
-    "cache/tiles/z18_x129074_y87989.jpg",
+    "cache/tiles/z18_x129071_y87990.jpg",
     "cache/tiles/z18_x129072_y87990.jpg",
     "cache/tiles/z18_x129073_y87990.jpg",
-    "cache/tiles/z18_x129074_y87990.jpg",
+    "cache/tiles/z18_x129071_y87991.jpg",
     "cache/tiles/z18_x129072_y87991.jpg",
-    "cache/tiles/z18_x129073_y87991.jpg",
-    "cache/tiles/z18_x129074_y87991.jpg"
+    "cache/tiles/z18_x129073_y87991.jpg"
   ],
   "tile_mosaic_path": "cache/tile_mosaic.png",
   "osm_roads": [
-    {
-      "osm_id": "way/37335658",
-      "geometry_wkt": "LINESTRING (-2.750004 50.7897322, -2.7500048 50.7899334, -2.7498626 50.7901498, -2.7497871 50.7902466, -2.749739 50.7903262, -2.7496952 50.7903583, -2.7496655 50.7904129, -2.7496531 50.7905855, -2.7496657 50.7907646, -2.7496432 50.7914781, -2.749552 50.7917612, -2.7495403 50.7923548, -2.7495501 50.7924278, -2.749556 50.7924758, -2.7494714 50.7925068, -2.7492226 50.7925418, -2.7489318 50.792592, -2.7486663 50.7926873, -2.7484797 50.7929728, -2.7484846 50.7932898, -2.7484189 50.7936671, -2.7484598 50.7937375, -2.7485494 50.7938982, -2.748749 50.7942309, -2.7488702 50.7945757, -2.7488822 50.7946732, -2.7489152 50.7949409, -2.748823 50.7952051, -2.7486454 50.7954377, -2.748462 50.7956693, -2.7480553 50.796302, -2.7478043 50.7965363, -2.7473859 50.7968194, -2.7469562 50.7970995, -2.746608 50.7973517, -2.7462636 50.7974891, -2.7456832 50.7975796, -2.7451387 50.7976562, -2.7446725 50.7976857, -2.7442359 50.7976318, -2.7439081 50.7974975, -2.7429237 50.7970896, -2.7423782 50.7971127)",
-      "highway": "unclassified",
-      "name": "Crook Hill"
-    },
-    {
-      "osm_id": "way/142063930",
-      "geometry_wkt": "LINESTRING (-2.750126 50.7977222, -2.7503578 50.7975683, -2.7506025 50.7973671, -2.7508342 50.7970381, -2.751006 50.796778, -2.7511079 50.7966654, -2.7511473 50.7965676, -2.7511288 50.7964671, -2.7510682 50.7963796, -2.750826 50.7960196)",
-      "highway": "track",
-      "name": "W21/60"
-    },
-    {
-      "osm_id": "way/143370980",
-      "geometry_wkt": "LINESTRING (-2.7423782 50.7971127, -2.7424356 50.7973148, -2.7424034 50.7975637, -2.7423803 50.7978898, -2.7422162 50.7983567, -2.741882 50.7989182, -2.7417982 50.799088, -2.7416326 50.7994235, -2.7414668 50.7997594, -2.7414106 50.7998835, -2.7413155 50.8000937, -2.7409791 50.8005846, -2.7406991 50.8009996, -2.7405724 50.8013292, -2.7405162 50.8014753, -2.7400447 50.8031124, -2.7398674 50.8039238, -2.7398338 50.8040777, -2.7397688 50.8047473, -2.7396522 50.8053352, -2.7396186 50.8055013)",
-      "highway": "primary",
-      "name": null
-    },
     {
       "osm_id": "way/185158983",
       "geometry_wkt": "LINESTRING (-2.7464682 50.80251, -2.7465165 50.8024628, -2.7465932 50.8021165, -2.7467823 50.8017728, -2.7469119 50.8015674, -2.7470753 50.8013997, -2.7474012 50.801137, -2.7478487 50.8005395, -2.748121 50.8001377, -2.7481929 50.8000316, -2.7483924 50.7997061, -2.7485417 50.7991853, -2.7486464 50.7988898, -2.7486862 50.7987757, -2.748721 50.7987187, -2.7487599 50.7986796)",
       "highway": "bridleway",
       "name": "W21/60"
-    },
-    {
-      "osm_id": "way/185160553",
-      "geometry_wkt": "LINESTRING (-2.7451711 50.8025479, -2.7451359 50.8024979)",
-      "highway": "path",
-      "name": null
-    },
-    {
-      "osm_id": "way/185160556",
-      "geometry_wkt": "LINESTRING (-2.7451359 50.8024979, -2.7450483 50.8024188, -2.7450286 50.8022979, -2.7449375 50.8021691, -2.7448369 50.8021111, -2.7445083 50.8019216, -2.7443742 50.8018266, -2.7437573 50.8016503, -2.742325 50.8012299, -2.7416759 50.8010943, -2.7412628 50.8009553, -2.7411048 50.8008631, -2.7410405 50.8007817, -2.7410643 50.8007417, -2.7411287 50.8005891, -2.7413033 50.8003884, -2.7414077 50.8001823, -2.7414506 50.8000433, -2.7414911 50.799907, -2.7414106 50.7998835)",
-      "highway": "bridleway",
-      "name": "W21/53"
-    },
-    {
-      "osm_id": "way/185160561",
-      "geometry_wkt": "LINESTRING (-2.7464682 50.80251, -2.7461355 50.8024934, -2.7456843 50.802557, -2.745363 50.8025691, -2.7452611 50.8025669, -2.7451842 50.8025793, -2.7451711 50.8025479)",
-      "highway": "bridleway",
-      "name": "W21/56"
-    },
-    {
-      "osm_id": "way/185160564",
-      "geometry_wkt": "LINESTRING (-2.7414106 50.7998835, -2.7413111 50.7998534, -2.741652 50.7991645, -2.7412604 50.7990594, -2.7407586 50.7989617, -2.7400051 50.7988695, -2.739337 50.7988227, -2.7390702 50.7987644, -2.738468 50.7986328, -2.7380764 50.7985989, -2.7374058 50.7987854, -2.7367567 50.7990058, -2.7357466 50.7992717, -2.7351176 50.7995398, -2.7345295 50.7996794, -2.7341455 50.7996847, -2.7332591 50.7996262, -2.7327763 50.79965, -2.7326583 50.7996534)",
-      "highway": "bridleway",
-      "name": "W21/53"
-    },
-    {
-      "osm_id": "way/187990538",
-      "geometry_wkt": "LINESTRING (-2.7549422 50.7974651, -2.754772 50.7974077, -2.7546036 50.7973781, -2.7545274 50.7973356, -2.7542743 50.7973794, -2.7540412 50.7973865, -2.7536289 50.797481, -2.7504769 50.7986161, -2.7504176 50.7986226, -2.7503686 50.7986304, -2.7502324 50.798652, -2.7489148 50.7986615, -2.7488368 50.7986706, -2.7487599 50.7986796)",
-      "highway": "footway",
-      "name": "W21/61"
-    },
-    {
-      "osm_id": "way/187995487",
-      "geometry_wkt": "LINESTRING (-2.7487599 50.7986796, -2.7492214 50.7983442, -2.749666 50.7980221, -2.750126 50.7977222)",
-      "highway": "bridleway",
-      "name": "W21/60"
-    },
-    {
-      "osm_id": "way/249239845",
-      "geometry_wkt": "LINESTRING (-2.7524705 50.8036872, -2.7524714 50.8036321, -2.7524759 50.8033686, -2.752399 50.8029165, -2.7522631 50.8024396, -2.7521058 50.8020362, -2.7517696 50.8016051, -2.7514424 50.8011717, -2.7511062 50.8007456, -2.7508809 50.7999352, -2.7506341 50.7991724, -2.7504892 50.7988399, -2.7504176 50.7986226, -2.7501502 50.7980616, -2.7500988 50.7978772, -2.750126 50.7977222)",
-      "highway": "track",
-      "name": "W21/62"
-    },
-    {
-      "osm_id": "way/249239855",
-      "geometry_wkt": "LINESTRING (-2.7509729 50.8057463, -2.7509727 50.8056813, -2.7508534 50.8055047, -2.7507182 50.8053281, -2.7502461 50.8048399, -2.7498491 50.80445, -2.7488835 50.803772, -2.7479984 50.8032296, -2.7468343 50.8026329, -2.7466524 50.8025833, -2.7464682 50.80251)",
-      "highway": "bridleway",
-      "name": "W21/56"
-    },
-    {
-      "osm_id": "way/249240624",
-      "geometry_wkt": "LINESTRING (-2.7464682 50.80251, -2.7456078 50.8029238, -2.7445081 50.8035611, -2.743661 50.8041034, -2.7435629 50.8041193, -2.7433475 50.8041557, -2.7432702 50.804158)",
-      "highway": "footway",
-      "name": "W21/58"
-    },
-    {
-      "osm_id": "way/301975543",
-      "geometry_wkt": "LINESTRING (-2.7416081 50.8061298, -2.741669 50.8061121, -2.7421177 50.8059818, -2.7427293 50.8056089, -2.7431365 50.8052085, -2.7435595 50.8048313, -2.7437179 50.8046916, -2.744165 50.8043304, -2.7452409 50.8036094, -2.7459479 50.8030188, -2.7464682 50.80251)",
-      "highway": "bridleway",
-      "name": "W21/59"
     },
     {
       "osm_id": "way/555473386",
@@ -194,45 +60,9 @@
       "name": null
     },
     {
-      "osm_id": "way/689683913",
-      "geometry_wkt": "LINESTRING (-2.7413578 50.7990011, -2.7409812 50.7989396, -2.74068 50.798896, -2.7404917 50.7988643, -2.7402501 50.7988286, -2.7400492 50.7988048, -2.7399663 50.7987993, -2.7399262 50.7987967, -2.7398986 50.7987948, -2.7397888 50.7988008, -2.7396758 50.7987869, -2.7394078 50.7987362, -2.7393271 50.7987125, -2.7392791 50.7986873, -2.7392364 50.7986481, -2.7391304 50.7986377, -2.7392051 50.7985052, -2.7392521 50.798416, -2.7393494 50.7984081, -2.7395252 50.7984398, -2.739613 50.7984656, -2.7396444 50.798533, -2.7396507 50.7986124, -2.7396726 50.798654, -2.7397448 50.7986858, -2.7398609 50.7987115, -2.7399174 50.7987373, -2.7399262 50.7987967)",
-      "highway": "service",
-      "name": null
-    },
-    {
-      "osm_id": "way/689683914",
-      "geometry_wkt": "LINESTRING (-2.7392521 50.798416, -2.7392961 50.7983505, -2.7393526 50.7982077)",
-      "highway": "service",
-      "name": null
-    },
-    {
-      "osm_id": "way/689683915",
-      "geometry_wkt": "LINESTRING (-2.7392521 50.798416, -2.7391038 50.7984141, -2.7389119 50.7984401, -2.7384842 50.7985076, -2.7383556 50.7985192, -2.7382425 50.7985193, -2.7381506 50.7984941, -2.7380456 50.7984504, -2.7379764 50.7984097)",
-      "highway": "service",
-      "name": null
-    },
-    {
       "osm_id": "way/1322154576",
       "geometry_wkt": "LINESTRING (-2.748121 50.8001377, -2.7481483 50.8001451, -2.7482274 50.8001666)",
       "highway": "path",
-      "name": null
-    },
-    {
-      "osm_id": "way/1325285747",
-      "geometry_wkt": "LINESTRING (-2.7391304 50.7986377, -2.7390702 50.7987644, -2.7390595 50.7988339, -2.7392444 50.7989962, -2.7395094 50.7992078, -2.7397086 50.7993934, -2.7397369 50.7994769, -2.7397456 50.7995025, -2.7398647 50.8000438, -2.7401235 50.8011733, -2.7401687 50.8012304, -2.7402653 50.8012784, -2.7403947 50.8013018, -2.7405724 50.8013292)",
-      "highway": "service",
-      "name": null
-    },
-    {
-      "osm_id": "way/1326260757",
-      "geometry_wkt": "LINESTRING (-2.7366804 50.8031156, -2.7377308 50.8034803, -2.7384068 50.8036634, -2.7389754 50.8037854, -2.7393901 50.8038546, -2.7398674 50.8039238)",
-      "highway": "track",
-      "name": "Furze Lane (W21/52)"
-    },
-    {
-      "osm_id": "way/1326260759",
-      "geometry_wkt": "LINESTRING (-2.7399663 50.7987993, -2.7400051 50.7988695, -2.740016 50.7989043, -2.7399521 50.7990863, -2.7398447 50.799291, -2.7397369 50.7994769)",
-      "highway": "service",
       "name": null
     }
   ],
@@ -246,213 +76,165 @@
   "elevation_data": {
     "results": [
       {
-        "elevation": 44.0,
-        "longitude": -2.752236,
-        "latitude": 50.797469
+        "elevation": 64.0,
+        "longitude": -2.748273,
+        "latitude": 50.798568
       },
       {
-        "latitude": 50.797469,
-        "longitude": -2.748683,
-        "elevation": 55.0
+        "latitude": 50.798568,
+        "longitude": -2.747207,
+        "elevation": 53.0
       },
       {
-        "elevation": 71.0,
-        "longitude": -2.74513,
-        "latitude": 50.797469
-      },
-      {
-        "elevation": 62.0,
-        "longitude": -2.741576,
-        "latitude": 50.797469
-      },
-      {
-        "latitude": 50.797469,
-        "longitude": -2.738023,
-        "elevation": 64.0
-      },
-      {
-        "latitude": 50.799079,
-        "longitude": -2.752236,
-        "elevation": 56.0
-      },
-      {
-        "latitude": 50.799079,
-        "longitude": -2.748683,
-        "elevation": 64.0
-      },
-      {
-        "latitude": 50.799079,
-        "longitude": -2.74513,
-        "elevation": 59.0
-      },
-      {
-        "elevation": 68.0,
-        "longitude": -2.741576,
-        "latitude": 50.799079
-      },
-      {
-        "elevation": 86.0,
-        "longitude": -2.738023,
-        "latitude": 50.799079
-      },
-      {
-        "elevation": 73.0,
-        "longitude": -2.752236,
-        "latitude": 50.800689
-      },
-      {
-        "elevation": 69.0,
-        "longitude": -2.748683,
-        "latitude": 50.800689
-      },
-      {
-        "elevation": 52.0,
-        "longitude": -2.74513,
-        "latitude": 50.800689
+        "elevation": 53.0,
+        "longitude": -2.746141,
+        "latitude": 50.798568
       },
       {
         "elevation": 59.0,
-        "longitude": -2.741576,
-        "latitude": 50.800689
+        "longitude": -2.745076,
+        "latitude": 50.798568
       },
       {
-        "elevation": 65.0,
-        "longitude": -2.738023,
-        "latitude": 50.800689
+        "latitude": 50.798568,
+        "longitude": -2.74401,
+        "elevation": 59.0
       },
       {
-        "elevation": 77.0,
-        "longitude": -2.752236,
-        "latitude": 50.802299
-      },
-      {
-        "latitude": 50.802299,
-        "longitude": -2.748683,
-        "elevation": 58.0
-      },
-      {
-        "latitude": 50.802299,
-        "longitude": -2.74513,
-        "elevation": 49.0
-      },
-      {
-        "latitude": 50.802299,
-        "longitude": -2.741576,
-        "elevation": 62.0
-      },
-      {
-        "latitude": 50.802299,
-        "longitude": -2.738023,
+        "latitude": 50.799242,
+        "longitude": -2.748273,
         "elevation": 64.0
       },
       {
-        "latitude": 50.803909,
-        "longitude": -2.752236,
-        "elevation": 77.0
+        "latitude": 50.799242,
+        "longitude": -2.747207,
+        "elevation": 53.0
       },
       {
-        "latitude": 50.803909,
-        "longitude": -2.748683,
-        "elevation": 58.0
+        "latitude": 50.799242,
+        "longitude": -2.746141,
+        "elevation": 53.0
       },
       {
-        "latitude": 50.803909,
-        "longitude": -2.74513,
-        "elevation": 49.0
+        "elevation": 59.0,
+        "longitude": -2.745076,
+        "latitude": 50.799242
       },
       {
-        "latitude": 50.803909,
-        "longitude": -2.741576,
-        "elevation": 62.0
+        "elevation": 59.0,
+        "longitude": -2.74401,
+        "latitude": 50.799242
       },
       {
-        "latitude": 50.803909,
-        "longitude": -2.738023,
-        "elevation": 64.0
+        "elevation": 64.0,
+        "longitude": -2.748273,
+        "latitude": 50.799915
+      },
+      {
+        "elevation": 53.0,
+        "longitude": -2.747207,
+        "latitude": 50.799915
+      },
+      {
+        "elevation": 53.0,
+        "longitude": -2.746141,
+        "latitude": 50.799915
+      },
+      {
+        "elevation": 59.0,
+        "longitude": -2.745076,
+        "latitude": 50.799915
+      },
+      {
+        "elevation": 59.0,
+        "longitude": -2.74401,
+        "latitude": 50.799915
+      },
+      {
+        "elevation": 69.0,
+        "longitude": -2.748273,
+        "latitude": 50.800589
+      },
+      {
+        "latitude": 50.800589,
+        "longitude": -2.747207,
+        "elevation": 53.0
+      },
+      {
+        "latitude": 50.800589,
+        "longitude": -2.746141,
+        "elevation": 53.0
+      },
+      {
+        "latitude": 50.800589,
+        "longitude": -2.745076,
+        "elevation": 52.0
+      },
+      {
+        "latitude": 50.800589,
+        "longitude": -2.74401,
+        "elevation": 52.0
+      },
+      {
+        "latitude": 50.801263,
+        "longitude": -2.748273,
+        "elevation": 69.0
+      },
+      {
+        "latitude": 50.801263,
+        "longitude": -2.747207,
+        "elevation": 53.0
+      },
+      {
+        "latitude": 50.801263,
+        "longitude": -2.746141,
+        "elevation": 53.0
+      },
+      {
+        "latitude": 50.801263,
+        "longitude": -2.745076,
+        "elevation": 52.0
+      },
+      {
+        "latitude": 50.801263,
+        "longitude": -2.74401,
+        "elevation": 52.0
       }
     ]
   },
   "scraped_images": [
-    "cache/scraped_images/Parnham_Deer_-_geograph.org.uk_-_937384.jpg",
-    "cache/scraped_images/Parnham_House_-_geograph.org.uk_-_1178676.jpg",
-    "cache/scraped_images/Autumn_colours_-_Parnham_-_geograph.org.uk_-_1062806.jpg",
     "cache/scraped_images/Parnham_House_2008_-_geograph.org.uk_-_6503643.jpg",
-    "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2858%29_-_geograph.org.uk_-_3030969.jpg",
     "cache/scraped_images/Parnham_House_near_Beaminster_-_geograph.org.uk_-_6457343.jpg",
-    "cache/scraped_images/The_Drive_-_Parnham_-_geograph.org.uk_-_1037363.jpg",
+    "cache/scraped_images/Parnham_House_-_geograph.org.uk_-_1178676.jpg",
+    "cache/scraped_images/Parnham_Deer_-_geograph.org.uk_-_937384.jpg",
+    "cache/scraped_images/Autumn_colours_-_Parnham_-_geograph.org.uk_-_1062806.jpg",
+    "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2858%29_-_geograph.org.uk_-_3030969.jpg",
+    "cache/scraped_images/The_Jubilee_Trail_past_Parnham_Park_-_geograph.org.uk_-_3330748.jpg",
     "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2859%29_-_geograph.org.uk_-_3030973.jpg",
+    "cache/scraped_images/Parnham_House_Deer_Park_-_geograph.org.uk_-_4193646.jpg",
+    "cache/scraped_images/The_Drive_-_Parnham_-_geograph.org.uk_-_1037363.jpg",
     "cache/scraped_images/Riverside_Cottage_-_geograph.org.uk_-_937378.jpg",
     "cache/scraped_images/Sign_for_farm_shop_by_A3066_near_Parnham_-_geograph.org.uk_-_6596199.jpg",
-    "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2860%29_-_geograph.org.uk_-_3030978.jpg",
-    "cache/scraped_images/The_Jubilee_Trail_past_Parnham_Park_-_geograph.org.uk_-_3330748.jpg",
-    "cache/scraped_images/Parnham_House_Deer_Park_-_geograph.org.uk_-_4193646.jpg",
-    "cache/scraped_images/Benchmark_on_Mill_Ground_Cottage_-_geograph.org.uk_-_3159703.jpg",
     "cache/scraped_images/Hill_north_of_Netherbury_-_geograph.org.uk_-_6596201.jpg",
+    "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2857%29_-_geograph.org.uk_-_3030966.jpg",
+    "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2860%29_-_geograph.org.uk_-_3030978.jpg",
+    "cache/scraped_images/Benchmark_on_Mill_Ground_Cottage_-_geograph.org.uk_-_3159703.jpg",
     "cache/scraped_images/Mill_Ground_Cottage%2C_Parnham_Park_-_geograph.org.uk_-_3159728.jpg",
     "cache/scraped_images/Ancient_oak_near_Parnham_-_geograph.org.uk_-_848810.jpg",
     "cache/scraped_images/Ancient_oak_near_Parnham_-_geograph.org.uk_-_94127.jpg",
     "cache/scraped_images/Oak_tree_at_confluence_of_paths%2C_near_Beaminster_-_geograph.org.uk_-_5070790.jpg",
-    "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2857%29_-_geograph.org.uk_-_3030966.jpg",
-    "cache/scraped_images/Furze_Lane_off_A3066_-_geograph.org.uk_-_6596196.jpg",
-    "cache/scraped_images/Field_at_Beaminster_-_geograph.org.uk_-_5410397.jpg",
-    "cache/scraped_images/Field_on_Furze_Lane_-_geograph.org.uk_-_4193668.jpg",
-    "cache/scraped_images/Orchard_on_Coombe_Down_Hill_-_geograph.org.uk_-_4301493.jpg"
+    "cache/scraped_images/Barn_with_beehives%2C_near_Netherbury_-_geograph.org.uk_-_5070771.jpg",
+    "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2856%29_-_geograph.org.uk_-_3030964.jpg",
+    "cache/scraped_images/Ruined_barn_on_River_Brit_near_Netherbury_-_geograph.org.uk_-_4833912.jpg",
+    "cache/scraped_images/Furze_Lane_off_A3066_-_geograph.org.uk_-_6596196.jpg"
   ],
   "scraped_images_analysis": [
     {
-      "image_path": "cache/scraped_images/Parnham_Deer_-_geograph.org.uk_-_937384.jpg",
-      "image_name": "Parnham_Deer_-_geograph.org.uk_-_937384.jpg",
-      "color_similarity": 0.0,
-      "edge_similarity": 0.4562,
-      "similarity_score": 0.1369,
-      "purpose": "Other/Unclassified",
-      "helpfulness": 0.3,
-      "has_sky": "False",
-      "is_map": "False",
-      "notes": "General image of the site, likely oblique view or details.",
-      "lat": 50.80127,
-      "lon": -2.7457,
-      "pixel_x": 941,
-      "pixel_y": 601
-    },
-    {
-      "image_path": "cache/scraped_images/Parnham_House_-_geograph.org.uk_-_1178676.jpg",
-      "image_name": "Parnham_House_-_geograph.org.uk_-_1178676.jpg",
-      "color_similarity": 0.0,
-      "edge_similarity": 0.5596,
-      "similarity_score": 0.1679,
-      "purpose": "Ground/Street-Level Photo",
-      "helpfulness": 0.7,
-      "has_sky": "True",
-      "is_map": "False",
-      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
-      "lat": 50.79993,
-      "lon": -2.7446,
-      "pixel_x": 1100,
-      "pixel_y": 907
-    },
-    {
-      "image_path": "cache/scraped_images/Autumn_colours_-_Parnham_-_geograph.org.uk_-_1062806.jpg",
-      "image_name": "Autumn_colours_-_Parnham_-_geograph.org.uk_-_1062806.jpg",
-      "color_similarity": 0.0036,
-      "edge_similarity": 0.7074,
-      "similarity_score": 0.2148,
-      "purpose": "Ground/Street-Level Photo",
-      "helpfulness": 0.7,
-      "has_sky": "True",
-      "is_map": "False",
-      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
-      "lat": 50.8003,
-      "lon": -2.743,
-      "pixel_x": 1330,
-      "pixel_y": 823
-    },
-    {
       "image_path": "cache/scraped_images/Parnham_House_2008_-_geograph.org.uk_-_6503643.jpg",
       "image_name": "Parnham_House_2008_-_geograph.org.uk_-_6503643.jpg",
-      "color_similarity": 0.0269,
-      "edge_similarity": 0.474,
-      "similarity_score": 0.161,
+      "color_similarity": 0.0934,
+      "edge_similarity": 0.4166,
+      "similarity_score": 0.1903,
       "purpose": "Ground/Street-Level Photo",
       "helpfulness": 0.7,
       "has_sky": "True",
@@ -460,31 +242,15 @@
       "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
       "lat": 50.79951127,
       "lon": -2.7463311,
-      "pixel_x": 850,
-      "pixel_y": 1003
-    },
-    {
-      "image_path": "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2858%29_-_geograph.org.uk_-_3030969.jpg",
-      "image_name": "The_Orange_Way_in_Dorset_and_Somerset_%2858%29_-_geograph.org.uk_-_3030969.jpg",
-      "color_similarity": 0.0,
-      "edge_similarity": 0.4073,
-      "similarity_score": 0.1222,
-      "purpose": "Other/Unclassified",
-      "helpfulness": 0.3,
-      "has_sky": "False",
-      "is_map": "False",
-      "notes": "General image of the site, likely oblique view or details.",
-      "lat": 50.80193602,
-      "lon": -2.74679519,
-      "pixel_x": 784,
-      "pixel_y": 450
+      "pixel_x": 349,
+      "pixel_y": 499
     },
     {
       "image_path": "cache/scraped_images/Parnham_House_near_Beaminster_-_geograph.org.uk_-_6457343.jpg",
       "image_name": "Parnham_House_near_Beaminster_-_geograph.org.uk_-_6457343.jpg",
       "color_similarity": 0.0,
-      "edge_similarity": 0.7482,
-      "similarity_score": 0.2245,
+      "edge_similarity": 0.6544,
+      "similarity_score": 0.1963,
       "purpose": "Ground/Street-Level Photo",
       "helpfulness": 0.7,
       "has_sky": "True",
@@ -492,95 +258,79 @@
       "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
       "lat": 50.79906092,
       "lon": -2.74618213,
-      "pixel_x": 872,
-      "pixel_y": 1105
+      "pixel_x": 376,
+      "pixel_y": 627
     },
     {
-      "image_path": "cache/scraped_images/The_Drive_-_Parnham_-_geograph.org.uk_-_1037363.jpg",
-      "image_name": "The_Drive_-_Parnham_-_geograph.org.uk_-_1037363.jpg",
-      "color_similarity": 0.0,
-      "edge_similarity": 0.3002,
-      "similarity_score": 0.0901,
+      "image_path": "cache/scraped_images/Parnham_House_-_geograph.org.uk_-_1178676.jpg",
+      "image_name": "Parnham_House_-_geograph.org.uk_-_1178676.jpg",
+      "color_similarity": 0.0117,
+      "edge_similarity": 0.4796,
+      "similarity_score": 0.152,
       "purpose": "Ground/Street-Level Photo",
       "helpfulness": 0.7,
       "has_sky": "True",
       "is_map": "False",
       "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
-      "lat": 50.80236,
-      "lon": -2.7439,
-      "pixel_x": 1201,
-      "pixel_y": 353
+      "lat": 50.79993,
+      "lon": -2.7446,
+      "pixel_x": 661,
+      "pixel_y": 379
     },
     {
-      "image_path": "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2859%29_-_geograph.org.uk_-_3030973.jpg",
-      "image_name": "The_Orange_Way_in_Dorset_and_Somerset_%2859%29_-_geograph.org.uk_-_3030973.jpg",
-      "color_similarity": 0.048,
-      "edge_similarity": 0.6648,
-      "similarity_score": 0.233,
+      "image_path": "cache/scraped_images/Parnham_Deer_-_geograph.org.uk_-_937384.jpg",
+      "image_name": "Parnham_Deer_-_geograph.org.uk_-_937384.jpg",
+      "color_similarity": 0.1199,
+      "edge_similarity": 0.3982,
+      "similarity_score": 0.2034,
       "purpose": "Other/Unclassified",
       "helpfulness": 0.3,
       "has_sky": "False",
       "is_map": "False",
       "notes": "General image of the site, likely oblique view or details.",
-      "lat": 50.80247575,
-      "lon": -2.74652017,
-      "pixel_x": 823,
-      "pixel_y": 326
+      "lat": 50.80127,
+      "lon": -2.7457,
+      "pixel_x": 463,
+      "pixel_y": -2
     },
     {
-      "image_path": "cache/scraped_images/Riverside_Cottage_-_geograph.org.uk_-_937378.jpg",
-      "image_name": "Riverside_Cottage_-_geograph.org.uk_-_937378.jpg",
-      "color_similarity": 0.0,
-      "edge_similarity": 0.4559,
-      "similarity_score": 0.1368,
+      "image_path": "cache/scraped_images/Autumn_colours_-_Parnham_-_geograph.org.uk_-_1062806.jpg",
+      "image_name": "Autumn_colours_-_Parnham_-_geograph.org.uk_-_1062806.jpg",
+      "color_similarity": 0.0079,
+      "edge_similarity": 0.6136,
+      "similarity_score": 0.1896,
       "purpose": "Ground/Street-Level Photo",
       "helpfulness": 0.7,
       "has_sky": "True",
       "is_map": "False",
       "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
-      "lat": 50.8027,
-      "lon": -2.7474,
-      "pixel_x": 696,
-      "pixel_y": 275
+      "lat": 50.8003,
+      "lon": -2.743,
+      "pixel_x": 949,
+      "pixel_y": 274
     },
     {
-      "image_path": "cache/scraped_images/Sign_for_farm_shop_by_A3066_near_Parnham_-_geograph.org.uk_-_6596199.jpg",
-      "image_name": "Sign_for_farm_shop_by_A3066_near_Parnham_-_geograph.org.uk_-_6596199.jpg",
-      "color_similarity": 0.1101,
-      "edge_similarity": 0.7882,
-      "similarity_score": 0.3135,
+      "image_path": "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2858%29_-_geograph.org.uk_-_3030969.jpg",
+      "image_name": "The_Orange_Way_in_Dorset_and_Somerset_%2858%29_-_geograph.org.uk_-_3030969.jpg",
+      "color_similarity": 0.0567,
+      "edge_similarity": 0.3515,
+      "similarity_score": 0.1451,
       "purpose": "Other/Unclassified",
       "helpfulness": 0.3,
       "has_sky": "False",
       "is_map": "False",
       "notes": "General image of the site, likely oblique view or details.",
-      "lat": 50.7995932,
-      "lon": -2.74149304,
-      "pixel_x": 1548,
-      "pixel_y": 984
-    },
-    {
-      "image_path": "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2860%29_-_geograph.org.uk_-_3030978.jpg",
-      "image_name": "The_Orange_Way_in_Dorset_and_Somerset_%2860%29_-_geograph.org.uk_-_3030978.jpg",
-      "color_similarity": 0.0,
-      "edge_similarity": 0.7909,
-      "similarity_score": 0.2373,
-      "purpose": "Ground/Street-Level Photo",
-      "helpfulness": 0.7,
-      "has_sky": "True",
-      "is_map": "False",
-      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
-      "lat": 50.80329221,
-      "lon": -2.74553984,
-      "pixel_x": 964,
-      "pixel_y": 140
+      "lat": 50.80193602,
+      "lon": -2.74679519,
+      "pixel_x": 266,
+      "pixel_y": -191
     },
     {
       "image_path": "cache/scraped_images/The_Jubilee_Trail_past_Parnham_Park_-_geograph.org.uk_-_3330748.jpg",
       "image_name": "The_Jubilee_Trail_past_Parnham_Park_-_geograph.org.uk_-_3330748.jpg",
       "color_similarity": 0.0,
-      "edge_similarity": 0.5215,
-      "similarity_score": 0.1565,
+      "edge_similarity": 0.4536,
+      "similarity_score": 0.1361,
       "purpose": "Ground/Street-Level Photo",
       "helpfulness": 0.7,
       "has_sky": "True",
@@ -588,15 +338,31 @@
       "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
       "lat": 50.79868506,
       "lon": -2.74887217,
-      "pixel_x": 484,
-      "pixel_y": 1191
+      "pixel_x": -107,
+      "pixel_y": 734
+    },
+    {
+      "image_path": "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2859%29_-_geograph.org.uk_-_3030973.jpg",
+      "image_name": "The_Orange_Way_in_Dorset_and_Somerset_%2859%29_-_geograph.org.uk_-_3030973.jpg",
+      "color_similarity": 0.026,
+      "edge_similarity": 0.5746,
+      "similarity_score": 0.1906,
+      "purpose": "Other/Unclassified",
+      "helpfulness": 0.3,
+      "has_sky": "False",
+      "is_map": "False",
+      "notes": "General image of the site, likely oblique view or details.",
+      "lat": 50.80247575,
+      "lon": -2.74652017,
+      "pixel_x": 315,
+      "pixel_y": -345
     },
     {
       "image_path": "cache/scraped_images/Parnham_House_Deer_Park_-_geograph.org.uk_-_4193646.jpg",
       "image_name": "Parnham_House_Deer_Park_-_geograph.org.uk_-_4193646.jpg",
-      "color_similarity": 0.0,
-      "edge_similarity": 0.4648,
-      "similarity_score": 0.1394,
+      "color_similarity": 0.01,
+      "edge_similarity": 0.4009,
+      "similarity_score": 0.1273,
       "purpose": "Ground/Street-Level Photo",
       "helpfulness": 0.7,
       "has_sky": "True",
@@ -604,31 +370,63 @@
       "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
       "lat": 50.79763598,
       "lon": -2.74417277,
-      "pixel_x": 1161,
-      "pixel_y": 1430
+      "pixel_x": 738,
+      "pixel_y": 1033
     },
     {
-      "image_path": "cache/scraped_images/Benchmark_on_Mill_Ground_Cottage_-_geograph.org.uk_-_3159703.jpg",
-      "image_name": "Benchmark_on_Mill_Ground_Cottage_-_geograph.org.uk_-_3159703.jpg",
-      "color_similarity": 0.0163,
-      "edge_similarity": 0.3582,
-      "similarity_score": 0.1189,
+      "image_path": "cache/scraped_images/The_Drive_-_Parnham_-_geograph.org.uk_-_1037363.jpg",
+      "image_name": "The_Drive_-_Parnham_-_geograph.org.uk_-_1037363.jpg",
+      "color_similarity": 0.0207,
+      "edge_similarity": 0.2613,
+      "similarity_score": 0.0929,
       "purpose": "Ground/Street-Level Photo",
       "helpfulness": 0.7,
       "has_sky": "True",
       "is_map": "False",
       "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
-      "lat": 50.80402274,
-      "lon": -2.7437058,
-      "pixel_x": 1229,
-      "pixel_y": -25
+      "lat": 50.80236,
+      "lon": -2.7439,
+      "pixel_x": 787,
+      "pixel_y": -312
+    },
+    {
+      "image_path": "cache/scraped_images/Riverside_Cottage_-_geograph.org.uk_-_937378.jpg",
+      "image_name": "Riverside_Cottage_-_geograph.org.uk_-_937378.jpg",
+      "color_similarity": 0.0068,
+      "edge_similarity": 0.3981,
+      "similarity_score": 0.1242,
+      "purpose": "Ground/Street-Level Photo",
+      "helpfulness": 0.7,
+      "has_sky": "True",
+      "is_map": "False",
+      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
+      "lat": 50.8027,
+      "lon": -2.7474,
+      "pixel_x": 157,
+      "pixel_y": -409
+    },
+    {
+      "image_path": "cache/scraped_images/Sign_for_farm_shop_by_A3066_near_Parnham_-_geograph.org.uk_-_6596199.jpg",
+      "image_name": "Sign_for_farm_shop_by_A3066_near_Parnham_-_geograph.org.uk_-_6596199.jpg",
+      "color_similarity": 0.1816,
+      "edge_similarity": 0.6818,
+      "similarity_score": 0.3316,
+      "purpose": "Other/Unclassified",
+      "helpfulness": 0.3,
+      "has_sky": "False",
+      "is_map": "False",
+      "notes": "General image of the site, likely oblique view or details.",
+      "lat": 50.7995932,
+      "lon": -2.74149304,
+      "pixel_x": 1221,
+      "pixel_y": 475
     },
     {
       "image_path": "cache/scraped_images/Hill_north_of_Netherbury_-_geograph.org.uk_-_6596201.jpg",
       "image_name": "Hill_north_of_Netherbury_-_geograph.org.uk_-_6596201.jpg",
-      "color_similarity": 0.008,
-      "edge_similarity": 0.7807,
-      "similarity_score": 0.2398,
+      "color_similarity": 0.0161,
+      "edge_similarity": 0.6832,
+      "similarity_score": 0.2162,
       "purpose": "Ground/Street-Level Photo",
       "helpfulness": 0.7,
       "has_sky": "True",
@@ -636,79 +434,15 @@
       "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
       "lat": 50.79770129,
       "lon": -2.74231524,
-      "pixel_x": 1429,
-      "pixel_y": 1415
-    },
-    {
-      "image_path": "cache/scraped_images/Mill_Ground_Cottage%2C_Parnham_Park_-_geograph.org.uk_-_3159728.jpg",
-      "image_name": "Mill_Ground_Cottage%2C_Parnham_Park_-_geograph.org.uk_-_3159728.jpg",
-      "color_similarity": 0.0842,
-      "edge_similarity": 0.3984,
-      "similarity_score": 0.1785,
-      "purpose": "Ground/Street-Level Photo",
-      "helpfulness": 0.7,
-      "has_sky": "True",
-      "is_map": "False",
-      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
-      "lat": 50.80420035,
-      "lon": -2.74385076,
-      "pixel_x": 1208,
-      "pixel_y": -66
-    },
-    {
-      "image_path": "cache/scraped_images/Ancient_oak_near_Parnham_-_geograph.org.uk_-_848810.jpg",
-      "image_name": "Ancient_oak_near_Parnham_-_geograph.org.uk_-_848810.jpg",
-      "color_similarity": 0.0578,
-      "edge_similarity": 0.3275,
-      "similarity_score": 0.1387,
-      "purpose": "Other/Unclassified",
-      "helpfulness": 0.3,
-      "has_sky": "False",
-      "is_map": "False",
-      "notes": "General image of the site, likely oblique view or details.",
-      "lat": 50.80442,
-      "lon": -2.7445,
-      "pixel_x": 1114,
-      "pixel_y": -116
-    },
-    {
-      "image_path": "cache/scraped_images/Ancient_oak_near_Parnham_-_geograph.org.uk_-_94127.jpg",
-      "image_name": "Ancient_oak_near_Parnham_-_geograph.org.uk_-_94127.jpg",
-      "color_similarity": 0.0362,
-      "edge_similarity": 0.2283,
-      "similarity_score": 0.0938,
-      "purpose": "Ground/Street-Level Photo",
-      "helpfulness": 0.7,
-      "has_sky": "True",
-      "is_map": "False",
-      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
-      "lat": 50.80451,
-      "lon": -2.7449,
-      "pixel_x": 1057,
-      "pixel_y": -136
-    },
-    {
-      "image_path": "cache/scraped_images/Oak_tree_at_confluence_of_paths%2C_near_Beaminster_-_geograph.org.uk_-_5070790.jpg",
-      "image_name": "Oak_tree_at_confluence_of_paths%2C_near_Beaminster_-_geograph.org.uk_-_5070790.jpg",
-      "color_similarity": 0.1373,
-      "edge_similarity": 0.3688,
-      "similarity_score": 0.2067,
-      "purpose": "Ground/Street-Level Photo",
-      "helpfulness": 0.7,
-      "has_sky": "True",
-      "is_map": "False",
-      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
-      "lat": 50.80477045,
-      "lon": -2.74356199,
-      "pixel_x": 1249,
-      "pixel_y": -196
+      "pixel_x": 1073,
+      "pixel_y": 1015
     },
     {
       "image_path": "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2857%29_-_geograph.org.uk_-_3030966.jpg",
       "image_name": "The_Orange_Way_in_Dorset_and_Somerset_%2857%29_-_geograph.org.uk_-_3030966.jpg",
-      "color_similarity": 0.0031,
-      "edge_similarity": 0.3649,
-      "similarity_score": 0.1117,
+      "color_similarity": 0.1354,
+      "edge_similarity": 0.3179,
+      "similarity_score": 0.1901,
       "purpose": "Other/Unclassified",
       "helpfulness": 0.3,
       "has_sky": "False",
@@ -716,15 +450,159 @@
       "notes": "General image of the site, likely oblique view or details.",
       "lat": 50.79813502,
       "lon": -2.75056583,
-      "pixel_x": 240,
-      "pixel_y": 1316
+      "pixel_x": -412,
+      "pixel_y": 891
+    },
+    {
+      "image_path": "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2860%29_-_geograph.org.uk_-_3030978.jpg",
+      "image_name": "The_Orange_Way_in_Dorset_and_Somerset_%2860%29_-_geograph.org.uk_-_3030978.jpg",
+      "color_similarity": 0.0097,
+      "edge_similarity": 0.683,
+      "similarity_score": 0.2117,
+      "purpose": "Ground/Street-Level Photo",
+      "helpfulness": 0.7,
+      "has_sky": "True",
+      "is_map": "False",
+      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
+      "lat": 50.80329221,
+      "lon": -2.74553984,
+      "pixel_x": 492,
+      "pixel_y": -578
+    },
+    {
+      "image_path": "cache/scraped_images/Benchmark_on_Mill_Ground_Cottage_-_geograph.org.uk_-_3159703.jpg",
+      "image_name": "Benchmark_on_Mill_Ground_Cottage_-_geograph.org.uk_-_3159703.jpg",
+      "color_similarity": 0.0492,
+      "edge_similarity": 0.3126,
+      "similarity_score": 0.1282,
+      "purpose": "Ground/Street-Level Photo",
+      "helpfulness": 0.7,
+      "has_sky": "True",
+      "is_map": "False",
+      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
+      "lat": 50.80402274,
+      "lon": -2.7437058,
+      "pixel_x": 822,
+      "pixel_y": -786
+    },
+    {
+      "image_path": "cache/scraped_images/Mill_Ground_Cottage%2C_Parnham_Park_-_geograph.org.uk_-_3159728.jpg",
+      "image_name": "Mill_Ground_Cottage%2C_Parnham_Park_-_geograph.org.uk_-_3159728.jpg",
+      "color_similarity": 0.0933,
+      "edge_similarity": 0.3492,
+      "similarity_score": 0.1701,
+      "purpose": "Ground/Street-Level Photo",
+      "helpfulness": 0.7,
+      "has_sky": "True",
+      "is_map": "False",
+      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
+      "lat": 50.80420035,
+      "lon": -2.74385076,
+      "pixel_x": 796,
+      "pixel_y": -837
+    },
+    {
+      "image_path": "cache/scraped_images/Ancient_oak_near_Parnham_-_geograph.org.uk_-_848810.jpg",
+      "image_name": "Ancient_oak_near_Parnham_-_geograph.org.uk_-_848810.jpg",
+      "color_similarity": 0.2899,
+      "edge_similarity": 0.2804,
+      "similarity_score": 0.2871,
+      "purpose": "Other/Unclassified",
+      "helpfulness": 0.3,
+      "has_sky": "False",
+      "is_map": "False",
+      "notes": "General image of the site, likely oblique view or details.",
+      "lat": 50.80442,
+      "lon": -2.7445,
+      "pixel_x": 679,
+      "pixel_y": -899
+    },
+    {
+      "image_path": "cache/scraped_images/Ancient_oak_near_Parnham_-_geograph.org.uk_-_94127.jpg",
+      "image_name": "Ancient_oak_near_Parnham_-_geograph.org.uk_-_94127.jpg",
+      "color_similarity": 0.0,
+      "edge_similarity": 0.199,
+      "similarity_score": 0.0597,
+      "purpose": "Ground/Street-Level Photo",
+      "helpfulness": 0.7,
+      "has_sky": "True",
+      "is_map": "False",
+      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
+      "lat": 50.80451,
+      "lon": -2.7449,
+      "pixel_x": 607,
+      "pixel_y": -925
+    },
+    {
+      "image_path": "cache/scraped_images/Oak_tree_at_confluence_of_paths%2C_near_Beaminster_-_geograph.org.uk_-_5070790.jpg",
+      "image_name": "Oak_tree_at_confluence_of_paths%2C_near_Beaminster_-_geograph.org.uk_-_5070790.jpg",
+      "color_similarity": 0.1709,
+      "edge_similarity": 0.3233,
+      "similarity_score": 0.2166,
+      "purpose": "Ground/Street-Level Photo",
+      "helpfulness": 0.7,
+      "has_sky": "True",
+      "is_map": "False",
+      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
+      "lat": 50.80477045,
+      "lon": -2.74356199,
+      "pixel_x": 848,
+      "pixel_y": -999
+    },
+    {
+      "image_path": "cache/scraped_images/Barn_with_beehives%2C_near_Netherbury_-_geograph.org.uk_-_5070771.jpg",
+      "image_name": "Barn_with_beehives%2C_near_Netherbury_-_geograph.org.uk_-_5070771.jpg",
+      "color_similarity": 0.2653,
+      "edge_similarity": 0.3087,
+      "similarity_score": 0.2783,
+      "purpose": "Ground/Street-Level Photo",
+      "helpfulness": 0.7,
+      "has_sky": "True",
+      "is_map": "False",
+      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
+      "lat": 50.79596981,
+      "lon": -2.75133989,
+      "pixel_x": -552,
+      "pixel_y": 1508
+    },
+    {
+      "image_path": "cache/scraped_images/The_Orange_Way_in_Dorset_and_Somerset_%2856%29_-_geograph.org.uk_-_3030964.jpg",
+      "image_name": "The_Orange_Way_in_Dorset_and_Somerset_%2856%29_-_geograph.org.uk_-_3030964.jpg",
+      "color_similarity": 0.0111,
+      "edge_similarity": 0.4562,
+      "similarity_score": 0.1446,
+      "purpose": "Other/Unclassified",
+      "helpfulness": 0.3,
+      "has_sky": "False",
+      "is_map": "False",
+      "notes": "General image of the site, likely oblique view or details.",
+      "lat": 50.79739762,
+      "lon": -2.75339223,
+      "pixel_x": -921,
+      "pixel_y": 1101
+    },
+    {
+      "image_path": "cache/scraped_images/Ruined_barn_on_River_Brit_near_Netherbury_-_geograph.org.uk_-_4833912.jpg",
+      "image_name": "Ruined_barn_on_River_Brit_near_Netherbury_-_geograph.org.uk_-_4833912.jpg",
+      "color_similarity": 0.0161,
+      "edge_similarity": 0.2789,
+      "similarity_score": 0.0949,
+      "purpose": "Ground/Street-Level Photo",
+      "helpfulness": 0.7,
+      "has_sky": "True",
+      "is_map": "False",
+      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
+      "lat": 50.79636974,
+      "lon": -2.75228298,
+      "pixel_x": -722,
+      "pixel_y": 1394
     },
     {
       "image_path": "cache/scraped_images/Furze_Lane_off_A3066_-_geograph.org.uk_-_6596196.jpg",
       "image_name": "Furze_Lane_off_A3066_-_geograph.org.uk_-_6596196.jpg",
-      "color_similarity": 0.2449,
-      "edge_similarity": 0.7832,
-      "similarity_score": 0.4064,
+      "color_similarity": 0.1912,
+      "edge_similarity": 0.6784,
+      "similarity_score": 0.3374,
       "purpose": "Other/Unclassified",
       "helpfulness": 0.3,
       "has_sky": "False",
@@ -732,56 +610,8 @@
       "notes": "General image of the site, likely oblique view or details.",
       "lat": 50.80386575,
       "lon": -2.73987214,
-      "pixel_x": 1781,
-      "pixel_y": 9
-    },
-    {
-      "image_path": "cache/scraped_images/Field_at_Beaminster_-_geograph.org.uk_-_5410397.jpg",
-      "image_name": "Field_at_Beaminster_-_geograph.org.uk_-_5410397.jpg",
-      "color_similarity": 0.0,
-      "edge_similarity": 0.6108,
-      "similarity_score": 0.1832,
-      "purpose": "Other/Unclassified",
-      "helpfulness": 0.3,
-      "has_sky": "False",
-      "is_map": "False",
-      "notes": "General image of the site, likely oblique view or details.",
-      "lat": 50.80386918,
-      "lon": -2.73973005,
-      "pixel_x": 1802,
-      "pixel_y": 9
-    },
-    {
-      "image_path": "cache/scraped_images/Field_on_Furze_Lane_-_geograph.org.uk_-_4193668.jpg",
-      "image_name": "Field_on_Furze_Lane_-_geograph.org.uk_-_4193668.jpg",
-      "color_similarity": 0.0106,
-      "edge_similarity": 0.6865,
-      "similarity_score": 0.2134,
-      "purpose": "Ground/Street-Level Photo",
-      "helpfulness": 0.7,
-      "has_sky": "True",
-      "is_map": "False",
-      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
-      "lat": 50.80395799,
-      "lon": -2.73958968,
-      "pixel_x": 1822,
-      "pixel_y": -11
-    },
-    {
-      "image_path": "cache/scraped_images/Orchard_on_Coombe_Down_Hill_-_geograph.org.uk_-_4301493.jpg",
-      "image_name": "Orchard_on_Coombe_Down_Hill_-_geograph.org.uk_-_4301493.jpg",
-      "color_similarity": 0.0,
-      "edge_similarity": 0.4119,
-      "similarity_score": 0.1236,
-      "purpose": "Ground/Street-Level Photo",
-      "helpfulness": 0.7,
-      "has_sky": "True",
-      "is_map": "False",
-      "notes": "Detected sky or horizon region in the upper part of the image, indicating perspective view.",
-      "lat": 50.80315528,
-      "lon": -2.73858414,
-      "pixel_x": 1967,
-      "pixel_y": 172
+      "pixel_x": 1513,
+      "pixel_y": -741
     }
   ]
 }

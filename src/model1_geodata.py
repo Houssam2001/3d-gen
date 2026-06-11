@@ -16,22 +16,304 @@ class GeoContext:
     osm_roads: list[dict[str, Any]] = None
     osm_water: list[dict[str, Any]] = None
     elevation_data: dict[str, Any] = None
+    scraped_images: list[str] = None
+    scraped_images_analysis: list[dict[str, Any]] = None
     def to_dict(self): return asdict(self)
 
 class GeospatialDataCollectionModel:
     ESRI_TEMPLATE='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-    def run(self, *, image_path, lat, lon, area_width_m, area_height_m, download_tiles=True, tile_grid=3, zoom=18, tile_provider_url=None, cache_dir='cache/tiles', use_osm=True):
-        img=Image.open(image_path); w,h=img.size
+    def run(self, *, image_path=None, lat, lon, area_width_m, area_height_m, download_tiles=True, tile_grid=3, zoom=18, tile_provider_url=None, cache_dir='cache/tiles', use_osm=True, scrape_images=True, scrape_cache_dir='cache/scraped_images', max_scrape_images=24):
         downloaded=[]; mosaic=None
         if download_tiles:
             downloaded,mosaic=self.download_tile_grid(lat=lat, lon=lon, zoom=zoom, grid=tile_grid, provider_url=tile_provider_url or self.ESRI_TEMPLATE, cache_dir=cache_dir)
+            
+        if not image_path:
+            if mosaic and Path(mosaic).exists():
+                image_path = mosaic
+            else:
+                placeholder = Path('outputs') / 'placeholder_satellite.png'
+                ensure_dir(placeholder.parent)
+                placeholder_img = Image.new('RGB', (1024, 1024), color=(60, 90, 60))
+                placeholder_img.save(placeholder)
+                image_path = str(placeholder)
+                
+        img=Image.open(image_path); w,h=img.size
         osm_buildings=[]
         osm_roads=[]
         osm_water=[]
         if use_osm:
             osm_buildings, osm_roads, osm_water = self.fetch_osm_data(lat=lat, lon=lon, area_width_m=area_width_m, area_height_m=area_height_m)
         elevation_data = self.fetch_elevation_data(lat=lat, lon=lon, area_width_m=area_width_m, area_height_m=area_height_m)
-        return GeoContext(lat, lon, area_width_m, area_height_m, w, h, area_width_m/max(w,1), area_height_m/max(h,1), osm_buildings, downloaded, mosaic, osm_roads, osm_water, elevation_data)
+        
+        scraped_images = []
+        scraped_images_analysis = []
+        if scrape_images:
+            place_name = self.get_place_name(lat, lon)
+            if place_name:
+                print(f"Resolved location name to: {place_name}")
+                scraped_data = self.scrape_place_images(place_name, scrape_cache_dir, max_images=max_scrape_images, center_lat=lat, center_lon=lon)
+                scraped_images = [item["path"] for item in scraped_data]
+                
+                # Perform local AI analysis on all scraped images
+                try:
+                    from ai_image_analyzer import AIImageAnalyzer
+                    analyzer = AIImageAnalyzer()
+                    for item in scraped_data:
+                        img_path = item["path"]
+                        analysis = analyzer.analyze_image(img_path, image_path)
+                        
+                        img_lat = item["lat"]
+                        img_lon = item["lon"]
+                        analysis["lat"] = img_lat
+                        analysis["lon"] = img_lon
+                        
+                        px = None
+                        py = None
+                        if img_lat is not None and img_lon is not None:
+                            dy_m = (img_lat - lat) * 111320.0
+                            dx_m = (img_lon - lon) * (111320.0 * math.cos(math.radians(lat)))
+                            
+                            dy_px = dy_m / (area_height_m / max(h, 1))
+                            dx_px = dx_m / (area_width_m / max(w, 1))
+                            
+                            px = int(w / 2.0 + dx_px)
+                            py = int(h / 2.0 - dy_px)
+                            
+                        analysis["pixel_x"] = px
+                        analysis["pixel_y"] = py
+                        
+                        scraped_images_analysis.append(analysis)
+                        print(f"AI Analysis - {analysis.get('image_name', Path(img_path).name)}: Purpose='{analysis['purpose']}', Helpfulness={analysis['helpfulness']}, Similarity={analysis['similarity_score']:.3f}, Pixel_Coord=({px}, {py})")
+                except Exception as analyzer_err:
+                    print(f"AI image analysis failed: {analyzer_err}")
+            else:
+                print("Could not resolve location name for image scraping.")
+                
+        return GeoContext(lat, lon, area_width_m, area_height_m, w, h, area_width_m/max(w,1), area_height_m/max(h,1), osm_buildings, downloaded, mosaic, osm_roads, osm_water, elevation_data, scraped_images, scraped_images_analysis)
+
+    def get_place_name(self, lat, lon):
+        query = f"""
+        [out:json][timeout:15];
+        (
+          node(around:500, {lat}, {lon})["name"];
+          way(around:500, {lat}, {lon})["name"];
+        );
+        out tags;
+        """
+        headers = {'User-Agent': 'satellite-ai-fusion-3d/0.1'}
+        endpoints = [
+            "https://overpass.openstreetmap.fr/api/interpreter",
+            "https://overpass-api.de/api/interpreter",
+            "https://lz4.overpass-api.de/api/interpreter",
+            "https://z.overpass-api.de/api/interpreter"
+        ]
+        candidates = []
+        for endpoint in endpoints:
+            try:
+                r = requests.post(endpoint, data={'data': query}, headers=headers, timeout=15)
+                if r.status_code == 200:
+                    data = r.json()
+                    elements = data.get('elements', [])
+                    for el in elements:
+                        tags = el.get('tags', {})
+                        name = tags.get('name')
+                        if not name:
+                            continue
+                        score = 0
+                        if 'historic' in tags or 'heritage' in tags:
+                            score += 10
+                        if 'building' in tags and tags['building'] != 'yes':
+                            score += 8
+                        if 'tourism' in tags:
+                            score += 6
+                        if 'amenity' in tags:
+                            score += 4
+                        if 'place' in tags and tags['place'] in ['locality', 'hamlet', 'village', 'town']:
+                            score += 3
+                        candidates.append((score, name))
+                    break
+            except Exception as e:
+                print(f"Failed to fetch place name from Overpass endpoint {endpoint}: {e}")
+        
+        if candidates:
+            candidates.sort(key=lambda x: x[0], reverse=True)
+            return candidates[0][1]
+        return None
+
+    def scrape_place_images(self, place_name, output_dir, max_images=24, center_lat=None, center_lon=None):
+        out_path = Path(output_dir)
+        ensure_dir(out_path)
+        
+        url = "https://commons.wikimedia.org/w/api.php"
+        headers = {
+            "User-Agent": "SatelliteAIFusion3D/1.0 (https://github.com/houssammachmechh/satellite_ai_fusion_3d; contact@satellite-ai-fusion-3d.org) Python/3.13 requests/2.31.0"
+        }
+        
+        scraped_data = []
+        seen_filenames = set()
+        
+        # Try geosearch first if coordinates are available to get all local geocoded images
+        if center_lat is not None and center_lon is not None:
+            geosearch_params = {
+                "action": "query",
+                "list": "geosearch",
+                "gscoord": f"{center_lat}|{center_lon}",
+                "gsradius": 5000, # 5 km
+                "gsnamespace": 6, # Files
+                "gslimit": max_images,
+                "format": "json"
+            }
+            try:
+                print(f"Performing Wikimedia geosearch near Lat={center_lat}, Lon={center_lon}...")
+                r = requests.get(url, params=geosearch_params, headers=headers, timeout=15)
+                if r.status_code == 200:
+                    data = r.json()
+                    results = data.get("query", {}).get("geosearch", [])
+                    print(f"Geosearch found {len(results)} candidate files.")
+                    for res in results:
+                        title = res["title"]
+                        lower_title = title.lower()
+                        if not any(ext in lower_title for ext in ['.jpg', '.jpeg', '.png']):
+                            continue
+                        
+                        img_params = {
+                            "action": "query",
+                            "prop": "coordinates|imageinfo",
+                            "titles": title,
+                            "iiprop": "url",
+                            "format": "json"
+                        }
+                        r_img = requests.get(url, params=img_params, headers=headers, timeout=10)
+                        if r_img.status_code == 200:
+                            img_data = r_img.json()
+                            pages = img_data.get("query", {}).get("pages", {})
+                            for pid, pinfo in pages.items():
+                                coords = pinfo.get("coordinates", [])
+                                img_lat = None
+                                img_lon = None
+                                if coords:
+                                    img_lat = coords[0].get("lat")
+                                    img_lon = coords[0].get("lon")
+                                    
+                                if center_lat is not None and center_lon is not None and img_lat is not None and img_lon is not None:
+                                    dist = math.sqrt((img_lat - center_lat)**2 + (img_lon - center_lon)**2)
+                                    if dist > 0.05:
+                                        print(f"Skipping geosearch image {title} - too far from target (dist={dist:.4f} degrees)")
+                                        continue
+                                        
+                                img_info = pinfo.get("imageinfo", [])
+                                if img_info and 'url' in img_info[0]:
+                                    img_url = img_info[0]['url']
+                                    file_name = Path(img_url).name
+                                    
+                                    if file_name in seen_filenames:
+                                        continue
+                                    seen_filenames.add(file_name)
+                                    
+                                    dest_path = out_path / file_name
+                                    print(f"Scraping geosearch image: {img_url} -> {dest_path}")
+                                    try:
+                                        r_dl = requests.get(img_url, headers=headers, timeout=20)
+                                        if r_dl.status_code == 200:
+                                            dest_path.write_bytes(r_dl.content)
+                                            scraped_data.append({
+                                                "path": str(dest_path),
+                                                "lat": img_lat,
+                                                "lon": img_lon
+                                            })
+                                            if len(scraped_data) >= max_images:
+                                                return scraped_data
+                                    except Exception as dl_err:
+                                        print(f"Failed to download geosearch image {img_url}: {dl_err}")
+            except Exception as e:
+                print(f"Geosearch query failed: {e}")
+
+        queries = [
+            place_name,
+            f"{place_name} aerial",
+            f"{place_name} map",
+            f"{place_name} view"
+        ]
+        
+        for q in queries:
+            if len(scraped_data) >= max_images:
+                break
+                
+            search_params = {
+                "action": "query",
+                "list": "search",
+                "srsearch": q,
+                "srnamespace": 6,
+                "srlimit": max_images,
+                "format": "json"
+            }
+            
+            try:
+                r = requests.get(url, params=search_params, headers=headers, timeout=15)
+                if r.status_code == 200:
+                    data = r.json()
+                    results = data.get("query", {}).get("search", [])
+                    for res in results:
+                        title = res["title"]
+                        lower_title = title.lower()
+                        if not any(ext in lower_title for ext in ['.jpg', '.jpeg', '.png']):
+                            continue
+                            
+                        # Query coordinates and imageinfo URL
+                        img_params = {
+                            "action": "query",
+                            "prop": "coordinates|imageinfo",
+                            "titles": title,
+                            "iiprop": "url",
+                            "format": "json"
+                        }
+                        r_img = requests.get(url, params=img_params, headers=headers, timeout=10)
+                        if r_img.status_code == 200:
+                            img_data = r_img.json()
+                            pages = img_data.get("query", {}).get("pages", {})
+                            for pid, pinfo in pages.items():
+                                coords = pinfo.get("coordinates", [])
+                                img_lat = None
+                                img_lon = None
+                                if coords:
+                                    img_lat = coords[0].get("lat")
+                                    img_lon = coords[0].get("lon")
+                                    
+                                if center_lat is not None and center_lon is not None and img_lat is not None and img_lon is not None:
+                                    dist = math.sqrt((img_lat - center_lat)**2 + (img_lon - center_lon)**2)
+                                    if dist > 0.05:
+                                        print(f"Skipping image {title} - too far from target (dist={dist:.4f} degrees)")
+                                        continue
+                                        
+                                img_info = pinfo.get("imageinfo", [])
+                                if img_info and 'url' in img_info[0]:
+                                    img_url = img_info[0]['url']
+                                    file_name = Path(img_url).name
+                                    
+                                    if file_name in seen_filenames:
+                                        continue
+                                    seen_filenames.add(file_name)
+                                    
+                                    dest_path = out_path / file_name
+                                    print(f"Scraping image for query '{q}': {img_url} -> {dest_path}")
+                                    try:
+                                        r_dl = requests.get(img_url, headers=headers, timeout=20)
+                                        if r_dl.status_code == 200:
+                                            dest_path.write_bytes(r_dl.content)
+                                            scraped_data.append({
+                                                "path": str(dest_path),
+                                                "lat": img_lat,
+                                                "lon": img_lon
+                                            })
+                                            if len(scraped_data) >= max_images:
+                                                return scraped_data
+                                    except Exception as dl_err:
+                                        print(f"Failed to download image {img_url}: {dl_err}")
+            except Exception as e:
+                print(f"Failed search query '{q}': {e}")
+                
+        return scraped_data
+
     def download_tile_grid(self, *, lat, lon, zoom, grid, provider_url, cache_dir):
         cache=ensure_dir(cache_dir); cx,cy=lonlat_to_tile(lon,lat,zoom); half=grid//2
         paths=[]; tiles=[]

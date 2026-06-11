@@ -27,10 +27,11 @@ class DepthHeatObjectModel:
         heat_path=out/'heat_map.png'; self.create_heat_map(masks=masks, depth_path=str(depth_path), output_path=str(heat_path))
         objects=self.extract_objects(masks=masks, depth_path=str(depth_path), metres_per_pixel_x=metres_per_pixel_x, metres_per_pixel_y=metres_per_pixel_y, default_building_height_m=default_building_height_m, lat=lat, lon=lon, area_width_m=area_width_m, area_height_m=area_height_m, osm_buildings=osm_buildings)
         preview=out/'segmentation_preview.png'; self.save_preview(image_path,objects,str(preview))
+        dim_map_path = out/'panorama_dimensions.png'; self.save_dimension_map(image_path,objects,str(dim_map_path))
         obj_json=out/'objects.json'; dim_json=out/'dimensions.json'
         save_json(obj_json, {'objects':[o.to_dict() for o in objects], 'depth_method':depth_method})
         save_json(dim_json, {'objects':[o.to_dict() for o in objects], 'depth_method':depth_method})
-        return {'objects':[o.to_dict() for o in objects], 'objects_json':str(obj_json), 'dimensions_json':str(dim_json), 'depth_map':str(depth_path), 'heat_map':str(heat_path), 'segmentation_preview':str(preview), 'depth_method':depth_method}
+        return {'objects':[o.to_dict() for o in objects], 'objects_json':str(obj_json), 'dimensions_json':str(dim_json), 'depth_map':str(depth_path), 'heat_map':str(heat_path), 'segmentation_preview':str(preview), 'panorama_dimensions':str(dim_map_path), 'depth_method':depth_method}
     def segment_multiclass(self, image_path):
         bgr=cv2.imread(image_path); hsv=cv2.cvtColor(bgr,cv2.COLOR_BGR2HSV); gray=cv2.cvtColor(bgr,cv2.COLOR_BGR2GRAY); rgb=cv2.cvtColor(bgr,cv2.COLOR_BGR2RGB)
         H,S,V=cv2.split(hsv); r=rgb[:,:,0].astype(np.float32); g=rgb[:,:,1].astype(np.float32); b=rgb[:,:,2].astype(np.float32)
@@ -132,6 +133,64 @@ class DepthHeatObjectModel:
         lats = [c[0] for c in coords]
         lons = [c[1] for c in coords]
         return sum(lats) / len(lats), sum(lons) / len(lons)
+    def save_dimension_map(self, image_path, objects, output_path):
+        from PIL import ImageDraw, ImageFont
+        img = Image.open(image_path).convert('RGB')
+        overlay = Image.new('RGBA', img.size, (0,0,0,0))
+        draw_overlay = ImageDraw.Draw(overlay)
+        draw_base = ImageDraw.Draw(img)
+        
+        font = None
+        font_bold = None
+        try:
+            font = ImageFont.load_default()
+            font_bold = ImageFont.load_default()
+        except Exception:
+            pass
+            
+        for o in objects:
+            contour = o.contour_px
+            if len(contour) >= 3:
+                flat_contour = [coord for pt in contour for coord in pt]
+                draw_overlay.polygon(flat_contour, fill=(0, 240, 255, 45), outline=(0, 240, 255, 255))
+            else:
+                x, y, w, h = o.bbox_px
+                draw_overlay.rectangle([x, y, x+w, y+h], fill=(0, 240, 255, 45), outline=(0, 240, 255, 255))
+                
+            if len(contour) >= 3:
+                xs = [pt[0] for pt in contour]
+                ys = [pt[1] for pt in contour]
+                cx = sum(xs) // len(contour)
+                cy = sum(ys) // len(contour)
+            else:
+                x, y, w, h = o.bbox_px
+                cx = x + w // 2
+                cy = y + h // 2
+                
+            label_id = o.object_id.upper()
+            label_dims = f"{o.width_m:.1f}x{o.length_m:.1f}x{o.height_m:.1f}m"
+            
+            iw, ih = len(label_id) * 7, 12
+            dw, dh = len(label_dims) * 6, 10
+            
+            bw = max(iw, dw) + 12
+            bh = ih + dh + 10
+            
+            bx = cx - bw // 2
+            by = cy - bh // 2
+            
+            bx = max(4, min(bx, img.size[0] - bw - 4))
+            by = max(4, min(by, img.size[1] - bh - 4))
+            
+            draw_overlay.rectangle([bx, by, bx+bw, by+bh], fill=(15, 23, 42, 220), outline=(0, 240, 255, 120), width=1)
+            
+            draw_base.text((bx + 6, by + 4), label_id, fill=(0, 240, 255))
+            draw_base.text((bx + 6, by + ih + 6), label_dims, fill=(240, 240, 250))
+            
+        img_out = Image.alpha_composite(img.convert('RGBA'), overlay)
+        img_out.convert('RGB').save(output_path)
+        print(f"Dimension map successfully saved to {output_path}")
+
     def save_preview(self, image_path, objects, output_path):
         img=Image.open(image_path).convert('RGB'); draw=ImageDraw.Draw(img)
         for o in objects:

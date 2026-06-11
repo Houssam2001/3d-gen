@@ -9,11 +9,11 @@
     "fuse_to_3d_scene"
   ],
   "location": {
-    "lat": 50.800689,
-    "lon": -2.7451297
+    "lat": 50.7999155,
+    "lon": -2.7461415
   },
   "available_data": {
-    "input_image": "examples/parnham_satellite.png",
+    "input_image": null,
     "download_tiles": true,
     "use_osm": true,
     "use_pix2pix": false,
