@@ -1,0 +1,5 @@
+Synthesize a 360-degree street-view panorama for point 3 at coordinates Lat=None, Lon=None, pixel=(1632, 860).
+Use the polar warped satellite geometry as the spatial guide (roads, lawns, building footprints).
+Inject details, textures, and facades from the reference photo or generated satellite crop: building_027_building.
+Classified purpose: Detected Satellite Object.
+Ensure the perspective is realistic, horizontal yaw sweep covers 360 degrees, and lighting matches.

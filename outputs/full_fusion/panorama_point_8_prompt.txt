@@ -1,0 +1,5 @@
+Synthesize a 360-degree street-view panorama for point 8 at coordinates Lat=50.802476, Lon=-2.746520.
+Use the polar warped satellite geometry as the spatial guide (roads, lawns, building footprints).
+Inject details, textures, and facades from the reference ground photo: The_Orange_Way_in_Dorset_and_Somerset_%2859%29_-_geograph.org.uk_-_3030973.jpg.
+Classified purpose: Other/Unclassified.
+Ensure the perspective is realistic, horizontal yaw sweep covers 360 degrees, and lighting matches.

@@ -1,0 +1,38 @@
+{
+  "pipeline": [
+    "collect_geospatial_data",
+    "build_or_load_panorama",
+    "enhance_panorama",
+    "segment_objects",
+    "estimate_depth_and_heat",
+    "estimate_dimensions",
+    "fuse_to_3d_scene"
+  ],
+  "location": {
+    "lat": 50.800689,
+    "lon": -2.7451297
+  },
+  "available_data": {
+    "input_image": "examples/parnham_satellite.png",
+    "download_tiles": true,
+    "use_osm": true,
+    "use_pix2pix": false,
+    "monodepth_repo": null,
+    "external_depth_map": null
+  },
+  "decisions": {
+    "panorama_source": "downloaded_tile_mosaic_if_available_else_user_image",
+    "height_priority": [
+      "OSM height/levels",
+      "external monodepth",
+      "heuristic depth",
+      "fallback height"
+    ],
+    "texture_priority": [
+      "enhanced_panorama",
+      "stitched_panorama",
+      "original_satellite"
+    ]
+  },
+  "ai_prompt_for_panorama": "Create a clean top-down satellite panorama using real map structure as control. Remove labels and UI artefacts. Preserve geometry, buildings, roads, water and vegetation. Do not invent large new buildings."
+}

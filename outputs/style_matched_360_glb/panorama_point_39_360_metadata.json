@@ -1,0 +1,10 @@
+{
+  "provider": "style_guided_local_fallback",
+  "api_status": "fallback_used",
+  "reason": "AI image generation was unavailable or failed",
+  "attempted_ai_generation": {
+    "provider": "local_fallback",
+    "api_status": "not_attempted"
+  },
+  "panorama_style_reference": "outputs/panorama_point_2_360.png"
+}

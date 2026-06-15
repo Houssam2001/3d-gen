@@ -43,6 +43,13 @@ def parse_args():
     p.add_argument('--default-building-height-m', type=float, default=9.0)
     p.add_argument('--gemini-api-key', default=None)
     p.add_argument('--hf-token', default=None)
+    p.add_argument('--ai-object-detector', default='auto', choices=['auto','gemini','none'], help='Internet AI detector for satellite objects')
+    p.add_argument('--max-internet-images', type=int, default=80, help='Maximum internet/reference images to collect for the place')
+    p.add_argument('--point-grid-rows', type=int, default=5, help='Rows of satellite survey points for generated panoramas')
+    p.add_argument('--point-grid-cols', type=int, default=7, help='Columns of satellite survey points for generated panoramas')
+    p.add_argument('--max-point-panoramas', type=int, default=64, help='Maximum generated point panoramas from references plus satellite survey grid')
+    p.add_argument('--panorama-style-reference', default='outputs/panorama_point_2_360.png', help='Optional image whose style/composition should guide AI 360 panorama generation')
+    p.add_argument('--require-ai-panoramas', action='store_true', help='Fail instead of using local fallback images when an AI 360 panorama cannot be generated')
     return p.parse_args()
 
 def calibrate_scale(geo, img_path):
@@ -89,6 +96,20 @@ def calibrate_scale(geo, img_path):
             osm_w_m, osm_h_m = best_osm_building
             m_per_px_x = osm_w_m / seg_w_px
             m_per_px_y = osm_h_m / seg_h_px
+
+            current_x = max(float(geo.metres_per_pixel_x), 1e-9)
+            current_y = max(float(geo.metres_per_pixel_y), 1e-9)
+            ratio_x = m_per_px_x / current_x
+            ratio_y = m_per_px_y / current_y
+            anisotropy = max(m_per_px_x, m_per_px_y) / max(min(m_per_px_x, m_per_px_y), 1e-9)
+            if ratio_x < 0.35 or ratio_x > 2.8 or ratio_y < 0.35 or ratio_y > 2.8 or anisotropy > 2.2:
+                print(
+                    "Self-calibration rejected: proposed scale "
+                    f"X={m_per_px_x:.4f} m/px, Y={m_per_px_y:.4f} m/px "
+                    f"is inconsistent with input scale X={current_x:.4f}, Y={current_y:.4f}."
+                )
+                return None
+
             print(f"Self-Calibrating Scale: Segmented main building ({seg_w_px}x{seg_h_px} px) matched to OSM building footprint ({osm_w_m:.1f}m x {osm_h_m:.1f}m)")
             return m_per_px_x, m_per_px_y
     except Exception as e:
@@ -218,7 +239,7 @@ def main():
     LLMOrchestrator().build_decision_plan(location={'lat':lat,'lon':lon}, available_data={'input_image':img_path,'download_tiles':download_tiles,'use_osm':use_osm,'use_pix2pix':a.use_pix2pix,'monodepth_repo':a.monodepth_repo,'external_depth_map':a.depth_map}, output_dir=str(out))
     
     # Run Geospatial collection
-    geo=GeospatialDataCollectionModel().run(image_path=img_path, lat=lat, lon=lon, area_width_m=area_w, area_height_m=area_h, download_tiles=download_tiles, tile_grid=a.tile_grid, zoom=a.zoom, tile_provider_url=a.tile_provider_url, cache_dir='cache/tiles', use_osm=use_osm)
+    geo=GeospatialDataCollectionModel().run(image_path=img_path, lat=lat, lon=lon, area_width_m=area_w, area_height_m=area_h, download_tiles=download_tiles, tile_grid=a.tile_grid, zoom=a.zoom, tile_provider_url=a.tile_provider_url, cache_dir='cache/tiles', use_osm=use_osm, max_scrape_images=a.max_internet_images)
     
     # If the user did not specify an image, use the downloaded tile mosaic
     if not img_path:
@@ -243,13 +264,63 @@ def main():
     save_json(out/'scraped_images_analysis.json', geo.scraped_images_analysis)
     
     # Run AIPanorama Model
-    pano=AIPanoramaGenerationModel().run(input_image=img_path, tile_mosaic_path=geo.tile_mosaic_path, downloaded_tiles=geo.downloaded_tiles, scraped_images=geo.scraped_images, scraped_images_analysis=geo.scraped_images_analysis, output_dir=str(out), use_pix2pix=a.use_pix2pix, pix2pix_repo=a.pix2pix_repo, gemini_api_key=gemini_key, hf_token=a.hf_token)
+    style_reference = a.panorama_style_reference if a.panorama_style_reference and Path(a.panorama_style_reference).exists() else None
+    if style_reference:
+        print(f"Using panorama style reference: {style_reference}")
+    pano=AIPanoramaGenerationModel().run(input_image=img_path, tile_mosaic_path=geo.tile_mosaic_path, downloaded_tiles=geo.downloaded_tiles, scraped_images=geo.scraped_images, scraped_images_analysis=geo.scraped_images_analysis, output_dir=str(out), use_pix2pix=a.use_pix2pix, pix2pix_repo=a.pix2pix_repo, gemini_api_key=gemini_key, hf_token=a.hf_token, lat=geo.lat, lon=geo.lon, area_width_m=geo.area_width_m, area_height_m=geo.area_height_m, point_grid_rows=a.point_grid_rows, point_grid_cols=a.point_grid_cols, max_point_panoramas=a.max_point_panoramas, panorama_style_reference=style_reference, require_ai_panoramas=a.require_ai_panoramas)
     
     # Run Depth/Heat/Object model (now creates outputs/panorama_dimensions.png)
-    understanding=DepthHeatObjectModel().run(image_path=pano['panorama_enhanced'], output_dir=str(out), metres_per_pixel_x=geo.metres_per_pixel_x, metres_per_pixel_y=geo.metres_per_pixel_y, lat=geo.lat, lon=geo.lon, area_width_m=geo.area_width_m, area_height_m=geo.area_height_m, osm_buildings=geo.osm_buildings, monodepth_repo=a.monodepth_repo, external_depth_map=a.depth_map, default_building_height_m=a.default_building_height_m)
+    understanding=DepthHeatObjectModel().run(image_path=pano['panorama_enhanced'], output_dir=str(out), metres_per_pixel_x=geo.metres_per_pixel_x, metres_per_pixel_y=geo.metres_per_pixel_y, lat=geo.lat, lon=geo.lon, area_width_m=geo.area_width_m, area_height_m=geo.area_height_m, osm_buildings=geo.osm_buildings, monodepth_repo=a.monodepth_repo, external_depth_map=a.depth_map, default_building_height_m=a.default_building_height_m, ai_object_detector=a.ai_object_detector, gemini_api_key=gemini_key)
+
+    detected_points = []
+    for obj in understanding['objects']:
+        x, y, w, h = obj['bbox_px']
+        detected_points.append({
+            'image_path': None,
+            'image_name': f"{obj['object_id']}_{obj['label']}",
+            'object_id': obj.get('object_id'),
+            'object_label': obj.get('label'),
+            'object_dimensions_m': {
+                'width': obj.get('width_m'),
+                'length': obj.get('length_m'),
+                'height': obj.get('height_m'),
+                'footprint_area_m2': (obj.get('details') or {}).get('oriented_footprint_m', {}).get('area_m2') if obj.get('details') else None,
+                'volume_estimate_m3': (obj.get('details') or {}).get('volume_estimate_m3') if obj.get('details') else None,
+            },
+            'object_detail_reference': obj.get('details'),
+            'purpose': 'Detected Satellite Object',
+            'helpfulness': obj.get('confidence', 0.75),
+            'similarity_score': 1.0,
+            'lat': None,
+            'lon': None,
+            'pixel_x': int(x + w / 2),
+            'pixel_y': int(y + h / 2),
+            'source': obj.get('method', 'detected_object')
+        })
+    if detected_points:
+        object_point_inputs = AIPanoramaGenerationModel().merge_reference_and_survey_points(
+            scraped_images_analysis=(geo.scraped_images_analysis or []) + detected_points,
+            survey_points=[],
+            max_points=a.max_point_panoramas
+        )
+        object_point_panoramas = AIPanoramaGenerationModel().generate_point_panoramas(
+            input_image=img_path,
+            scraped_images_analysis=object_point_inputs,
+            output_dir=str(out),
+            gemini_api_key=gemini_key,
+            hf_token=a.hf_token,
+            panorama_style_reference=style_reference,
+            require_ai_panoramas=a.require_ai_panoramas
+        )
+        existing_keys = {(p.get('pixel_x'), p.get('pixel_y')) for p in pano.get('point_panoramas', [])}
+        for item in object_point_panoramas:
+            key = (item.get('pixel_x'), item.get('pixel_y'))
+            if key not in existing_keys:
+                pano.setdefault('point_panoramas', []).append(item)
+                existing_keys.add(key)
     
     # Run 3D Scene Fusion
-    scene=SceneFusion3DModel().run(image_path=img_path, panorama_path=pano['panorama_stitched'], enhanced_path=pano['panorama_enhanced'], depth_path=understanding['depth_map'], heat_path=understanding['heat_map'], objects=understanding['objects'], area_width_m=area_w, area_height_m=area_h, image_width_px=geo.image_width_px, image_height_px=geo.image_height_px, output_glb=a.output, output_dir=str(out))
+    scene=SceneFusion3DModel().run(image_path=img_path, panorama_path=pano['panorama_stitched'], enhanced_path=pano['panorama_enhanced'], depth_path=understanding['depth_map'], heat_path=understanding['heat_map'], objects=understanding['objects'], area_width_m=area_w, area_height_m=area_h, image_width_px=geo.image_width_px, image_height_px=geo.image_height_px, output_glb=a.output, output_dir=str(out), point_panoramas=pano.get('point_panoramas', []), scraped_images_analysis=geo.scraped_images_analysis)
     
     save_json(out/'points_panoramas_metadata.json', pano.get('point_panoramas', []))
     summary={'status':'success','panorama':pano,'understanding':{k:v for k,v in understanding.items() if k!='objects'},'object_count':len(understanding['objects']),'scene':scene}
@@ -265,6 +336,9 @@ def main():
     print(f"Heat map: {understanding['heat_map']}")
     print(f"Dimensions: {understanding['dimensions_json']}")
     print(f"Scene GLB: {scene['scene_glb']}")
+    print(f"Scene graph JSON: {scene.get('scene_graph_json')}")
+    print(f"Scene graph GraphML: {scene.get('scene_graph_graphml')}")
+    print(f"Scene graph GPL: {scene.get('scene_graph_gpl')}")
     
     pt_panos = pano.get('point_panoramas', [])
     print(f"Point panoramas generated: {len(pt_panos)} items. Metadata saved to {out/'points_panoramas_metadata.json'}")

@@ -1,0 +1,11 @@
+{
+  "object_count": 41,
+  "ai_detection_count": 12,
+  "scene": {
+    "scene_glb": "outputs/gemini_ai_detailed_graph/scene_gemini_ai_detailed_graph.glb",
+    "scene_metadata": "outputs/gemini_ai_detailed_graph/scene_metadata.json",
+    "scene_graph_json": "outputs/gemini_ai_detailed_graph/scene_graph.json",
+    "scene_graph_graphml": "outputs/gemini_ai_detailed_graph/scene_graph.graphml",
+    "scene_graph_gpl": "outputs/gemini_ai_detailed_graph/scene_graph.gpl"
+  }
+}

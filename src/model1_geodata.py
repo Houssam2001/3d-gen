@@ -152,86 +152,108 @@ class GeospatialDataCollectionModel:
         scraped_data = []
         seen_filenames = set()
         
-        # Try geosearch first if coordinates are available to get all local geocoded images
-        if center_lat is not None and center_lon is not None:
-            geosearch_params = {
+        def add_image_from_title(title, source_label):
+            lower_title = title.lower()
+            if not any(ext in lower_title for ext in ['.jpg', '.jpeg', '.png']):
+                return False
+
+            img_params = {
                 "action": "query",
-                "list": "geosearch",
-                "gscoord": f"{center_lat}|{center_lon}",
-                "gsradius": 5000, # 5 km
-                "gsnamespace": 6, # Files
-                "gslimit": max_images,
+                "prop": "coordinates|imageinfo",
+                "titles": title,
+                "iiprop": "url|mime|size",
                 "format": "json"
             }
             try:
-                print(f"Performing Wikimedia geosearch near Lat={center_lat}, Lon={center_lon}...")
-                r = requests.get(url, params=geosearch_params, headers=headers, timeout=15)
-                if r.status_code == 200:
-                    data = r.json()
-                    results = data.get("query", {}).get("geosearch", [])
-                    print(f"Geosearch found {len(results)} candidate files.")
-                    for res in results:
-                        title = res["title"]
-                        lower_title = title.lower()
-                        if not any(ext in lower_title for ext in ['.jpg', '.jpeg', '.png']):
+                r_img = requests.get(url, params=img_params, headers=headers, timeout=10)
+                if r_img.status_code != 200:
+                    return False
+                img_data = r_img.json()
+                pages = img_data.get("query", {}).get("pages", {})
+                for pid, pinfo in pages.items():
+                    coords = pinfo.get("coordinates", [])
+                    img_lat = None
+                    img_lon = None
+                    if coords:
+                        img_lat = coords[0].get("lat")
+                        img_lon = coords[0].get("lon")
+
+                    if center_lat is not None and center_lon is not None and img_lat is not None and img_lon is not None:
+                        dist = math.sqrt((img_lat - center_lat)**2 + (img_lon - center_lon)**2)
+                        if dist > 0.08:
+                            print(f"Skipping {source_label} image {title} - too far from target (dist={dist:.4f} degrees)")
                             continue
-                        
-                        img_params = {
-                            "action": "query",
-                            "prop": "coordinates|imageinfo",
-                            "titles": title,
-                            "iiprop": "url",
-                            "format": "json"
-                        }
-                        r_img = requests.get(url, params=img_params, headers=headers, timeout=10)
-                        if r_img.status_code == 200:
-                            img_data = r_img.json()
-                            pages = img_data.get("query", {}).get("pages", {})
-                            for pid, pinfo in pages.items():
-                                coords = pinfo.get("coordinates", [])
-                                img_lat = None
-                                img_lon = None
-                                if coords:
-                                    img_lat = coords[0].get("lat")
-                                    img_lon = coords[0].get("lon")
-                                    
-                                if center_lat is not None and center_lon is not None and img_lat is not None and img_lon is not None:
-                                    dist = math.sqrt((img_lat - center_lat)**2 + (img_lon - center_lon)**2)
-                                    if dist > 0.05:
-                                        print(f"Skipping geosearch image {title} - too far from target (dist={dist:.4f} degrees)")
-                                        continue
-                                        
-                                img_info = pinfo.get("imageinfo", [])
-                                if img_info and 'url' in img_info[0]:
-                                    img_url = img_info[0]['url']
-                                    file_name = Path(img_url).name
-                                    
-                                    if file_name in seen_filenames:
-                                        continue
-                                    seen_filenames.add(file_name)
-                                    
-                                    dest_path = out_path / file_name
-                                    print(f"Scraping geosearch image: {img_url} -> {dest_path}")
-                                    try:
-                                        r_dl = requests.get(img_url, headers=headers, timeout=20)
-                                        if r_dl.status_code == 200:
-                                            dest_path.write_bytes(r_dl.content)
-                                            scraped_data.append({
-                                                "path": str(dest_path),
-                                                "lat": img_lat,
-                                                "lon": img_lon
-                                            })
-                                            if len(scraped_data) >= max_images:
-                                                return scraped_data
-                                    except Exception as dl_err:
-                                        print(f"Failed to download geosearch image {img_url}: {dl_err}")
-            except Exception as e:
-                print(f"Geosearch query failed: {e}")
+
+                    img_info = pinfo.get("imageinfo", [])
+                    if not img_info or 'url' not in img_info[0]:
+                        continue
+                    info = img_info[0]
+                    if info.get("mime") and not str(info.get("mime")).startswith("image/"):
+                        continue
+                    img_url = info['url']
+                    file_name = Path(img_url).name
+                    if file_name in seen_filenames:
+                        return False
+                    seen_filenames.add(file_name)
+
+                    dest_path = out_path / file_name
+                    print(f"Scraping {source_label} image: {img_url} -> {dest_path}")
+                    try:
+                        r_dl = requests.get(img_url, headers=headers, timeout=25)
+                        if r_dl.status_code == 200 and len(r_dl.content) > 1024:
+                            dest_path.write_bytes(r_dl.content)
+                            scraped_data.append({
+                                "path": str(dest_path),
+                                "lat": img_lat,
+                                "lon": img_lon,
+                                "source": source_label,
+                                "title": title
+                            })
+                            return True
+                    except Exception as dl_err:
+                        print(f"Failed to download {source_label} image {img_url}: {dl_err}")
+            except Exception as img_err:
+                print(f"Failed to resolve Wikimedia image {title}: {img_err}")
+            return False
+
+        # Try geosearch first if coordinates are available to get all local geocoded images.
+        if center_lat is not None and center_lon is not None:
+            for radius in [1000, 2500, 5000, 10000]:
+                if len(scraped_data) >= max_images:
+                    break
+                geosearch_params = {
+                    "action": "query",
+                    "list": "geosearch",
+                    "gscoord": f"{center_lat}|{center_lon}",
+                    "gsradius": radius,
+                    "gsnamespace": 6,
+                    "gslimit": min(max_images * 2, 500),
+                    "format": "json"
+                }
+                try:
+                    print(f"Performing Wikimedia geosearch within {radius}m near Lat={center_lat}, Lon={center_lon}...")
+                    r = requests.get(url, params=geosearch_params, headers=headers, timeout=15)
+                    if r.status_code == 200:
+                        data = r.json()
+                        results = data.get("query", {}).get("geosearch", [])
+                        print(f"Geosearch found {len(results)} candidate files.")
+                        for res in results:
+                            add_image_from_title(res["title"], f"wikimedia_geosearch_{radius}m")
+                            if len(scraped_data) >= max_images:
+                                return scraped_data
+                except Exception as e:
+                    print(f"Geosearch query failed: {e}")
 
         queries = [
             place_name,
             f"{place_name} aerial",
             f"{place_name} map",
+            f"{place_name} satellite",
+            f"{place_name} building",
+            f"{place_name} architecture",
+            f"{place_name} facade",
+            f"{place_name} roof",
+            f"{place_name} street view",
             f"{place_name} view"
         ]
         
@@ -254,61 +276,9 @@ class GeospatialDataCollectionModel:
                     data = r.json()
                     results = data.get("query", {}).get("search", [])
                     for res in results:
-                        title = res["title"]
-                        lower_title = title.lower()
-                        if not any(ext in lower_title for ext in ['.jpg', '.jpeg', '.png']):
-                            continue
-                            
-                        # Query coordinates and imageinfo URL
-                        img_params = {
-                            "action": "query",
-                            "prop": "coordinates|imageinfo",
-                            "titles": title,
-                            "iiprop": "url",
-                            "format": "json"
-                        }
-                        r_img = requests.get(url, params=img_params, headers=headers, timeout=10)
-                        if r_img.status_code == 200:
-                            img_data = r_img.json()
-                            pages = img_data.get("query", {}).get("pages", {})
-                            for pid, pinfo in pages.items():
-                                coords = pinfo.get("coordinates", [])
-                                img_lat = None
-                                img_lon = None
-                                if coords:
-                                    img_lat = coords[0].get("lat")
-                                    img_lon = coords[0].get("lon")
-                                    
-                                if center_lat is not None and center_lon is not None and img_lat is not None and img_lon is not None:
-                                    dist = math.sqrt((img_lat - center_lat)**2 + (img_lon - center_lon)**2)
-                                    if dist > 0.05:
-                                        print(f"Skipping image {title} - too far from target (dist={dist:.4f} degrees)")
-                                        continue
-                                        
-                                img_info = pinfo.get("imageinfo", [])
-                                if img_info and 'url' in img_info[0]:
-                                    img_url = img_info[0]['url']
-                                    file_name = Path(img_url).name
-                                    
-                                    if file_name in seen_filenames:
-                                        continue
-                                    seen_filenames.add(file_name)
-                                    
-                                    dest_path = out_path / file_name
-                                    print(f"Scraping image for query '{q}': {img_url} -> {dest_path}")
-                                    try:
-                                        r_dl = requests.get(img_url, headers=headers, timeout=20)
-                                        if r_dl.status_code == 200:
-                                            dest_path.write_bytes(r_dl.content)
-                                            scraped_data.append({
-                                                "path": str(dest_path),
-                                                "lat": img_lat,
-                                                "lon": img_lon
-                                            })
-                                            if len(scraped_data) >= max_images:
-                                                return scraped_data
-                                    except Exception as dl_err:
-                                        print(f"Failed to download image {img_url}: {dl_err}")
+                        add_image_from_title(res["title"], f"wikimedia_search:{q}")
+                        if len(scraped_data) >= max_images:
+                            return scraped_data
             except Exception as e:
                 print(f"Failed search query '{q}': {e}")
                 

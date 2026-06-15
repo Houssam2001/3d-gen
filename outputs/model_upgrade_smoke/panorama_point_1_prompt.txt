@@ -1,0 +1,5 @@
+Synthesize a 360-degree street-view panorama for point 1 at coordinates Lat=50.79770129, Lon=-2.74231524, pixel=(1429, 1415).
+Use the polar warped satellite geometry as the spatial guide (roads, lawns, building footprints).
+Inject details, textures, and facades from the reference photo or generated satellite crop: Hill_north_of_Netherbury_-_geograph.org.uk_-_6596201.jpg.
+Classified purpose: Ground/Street-Level Photo.
+Ensure the perspective is realistic, horizontal yaw sweep covers 360 degrees, and lighting matches.

@@ -1,0 +1,5 @@
+Synthesize a 360-degree street-view panorama for point 16 at coordinates Lat=50.7995932, Lon=-2.74149304, pixel=(1548, 984).
+Use the polar warped satellite geometry as the spatial guide (roads, lawns, building footprints).
+Inject details, textures, and facades from the reference photo or generated satellite crop: Sign_for_farm_shop_by_A3066_near_Parnham_-_geograph.org.uk_-_6596199.jpg.
+Classified purpose: Other/Unclassified.
+Ensure the perspective is realistic, horizontal yaw sweep covers 360 degrees, and lighting matches.

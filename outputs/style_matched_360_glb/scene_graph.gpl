@@ -1,0 +1,322 @@
+# Satellite AI Fusion detailed scene graph
+# nodes=83 edges=235
+NODES
+terrain | type=terrain | label=terrain | center_m=None | dimensions_m={} | confidence=None
+building_008 | type=scene_object | label=building | center_m=[73.7305, 229.1569] | dimensions_m={'width': 170.8305, 'length': 219.7266, 'height': 12.0} | confidence=0.98
+building_012 | type=scene_object | label=wall | center_m=[61.5234, 151.063] | dimensions_m={'width': 24.4044, 'length': 195.3125, 'height': 2.5} | confidence=0.8
+building_018 | type=scene_object | label=building | center_m=[449.707, 103.4745] | dimensions_m={'width': 44.6797, 'length': 108.6362, 'height': 13.3088} | confidence=0.8804
+building_040 | type=scene_object | label=building | center_m=[-59.3262, -318.4769] | dimensions_m={'width': 62.8115, 'length': 108.9941, 'height': 12.8469} | confidence=0.8644
+building_039 | type=scene_object | label=building | center_m=[30.0293, -306.7628] | dimensions_m={'width': 61.4237, 'length': 91.0697, 'height': 12.528} | confidence=0.8576
+building_021 | type=scene_object | label=building | center_m=[353.2715, 31.9697] | dimensions_m={'width': 52.7723, 'length': 80.707, 'height': 11.9213} | confidence=0.858
+building_019 | type=scene_object | label=building | center_m=[-212.1582, 57.1062] | dimensions_m={'width': 50.2502, 'length': 74.9, 'height': 12.4421} | confidence=0.8584
+building_009 | type=scene_object | label=building | center_m=[208.0078, 299.9295] | dimensions_m={'width': 39.047, 'length': 48.8281, 'height': 6.0} | confidence=0.9
+building_026 | type=scene_object | label=building | center_m=[-237.5488, -45.3921] | dimensions_m={'width': 59.8642, 'length': 63.7079, 'height': 12.6595} | confidence=0.8667
+building_036 | type=scene_object | label=building | center_m=[102.2949, -257.71] | dimensions_m={'width': 49.1011, 'length': 79.5043, 'height': 12.8742} | confidence=0.8631
+building_022 | type=scene_object | label=building | center_m=[427.7344, 12.9343] | dimensions_m={'width': 47.5983, 'length': 62.9189, 'height': 12.3016} | confidence=0.8674
+building_025 | type=scene_object | label=building | center_m=[468.9941, -35.3863] | dimensions_m={'width': 45.1941, 'length': 75.4994, 'height': 12.0936} | confidence=0.8617
+building_001 | type=scene_object | label=building | center_m=[-72.2656, -85.9033] | dimensions_m={'width': 41.5591, 'length': 81.3596, 'height': 9.3215} | confidence=0.76
+building_020 | type=scene_object | label=building | center_m=[140.3809, 60.5228] | dimensions_m={'width': 32.4995, 'length': 92.5285, 'height': 12.4019} | confidence=0.8647
+building_031 | type=scene_object | label=building | center_m=[474.3652, -171.3186] | dimensions_m={'width': 45.6117, 'length': 49.0911, 'height': 12.3794} | confidence=0.8746
+building_034 | type=scene_object | label=building | center_m=[27.0996, -231.1093] | dimensions_m={'width': 47.8058, 'length': 49.9093, 'height': 12.7597} | confidence=0.8769
+building_041 | type=scene_object | label=building | center_m=[462.6465, -312.8639] | dimensions_m={'width': 47.1187, 'length': 74.7093, 'height': 12.2712} | confidence=0.857
+building_013 | type=scene_object | label=building | center_m=[-397.7051, 332.1433] | dimensions_m={'width': 24.4483, 'length': 88.2777, 'height': 12.8175} | confidence=0.8776
+building_015 | type=scene_object | label=building | center_m=[-34.668, 230.6212] | dimensions_m={'width': 39.4618, 'length': 84.2828, 'height': 12.3872} | confidence=0.858
+building_038 | type=scene_object | label=building | center_m=[-378.1738, -284.5548] | dimensions_m={'width': 34.7871, 'length': 70.4215, 'height': 12.6993} | confidence=0.8671
+building_010 | type=scene_object | label=building | center_m=[251.9531, 270.6443] | dimensions_m={'width': 29.2852, 'length': 39.0625, 'height': 5.0} | confidence=0.85
+building_011 | type=scene_object | label=building | center_m=[154.2969, 148.6225] | dimensions_m={'width': 29.2852, 'length': 39.0625, 'height': 5.0} | confidence=0.85
+building_033 | type=scene_object | label=building | center_m=[78.125, -210.6096] | dimensions_m={'width': 43.5948, 'length': 46.3529, 'height': 11.1083} | confidence=0.8661
+building_023 | type=scene_object | label=building | center_m=[-134.7656, -17.083] | dimensions_m={'width': 33.0766, 'length': 57.1198, 'height': 10.7753} | confidence=0.8657
+building_017 | type=scene_object | label=building | center_m=[321.5332, 122.0218] | dimensions_m={'width': 28.9799, 'length': 78.8394, 'height': 10.7015} | confidence=0.8638
+building_027 | type=scene_object | label=building | center_m=[296.875, -61.499] | dimensions_m={'width': 27.9631, 'length': 43.274, 'height': 10.7577} | confidence=0.8828
+building_028 | type=scene_object | label=building | center_m=[-224.6094, -159.1164] | dimensions_m={'width': 41.2611, 'length': 50.3188, 'height': 10.7114} | confidence=0.8588
+building_024 | type=scene_object | label=building | center_m=[395.2637, -23.1841] | dimensions_m={'width': 43.3968, 'length': 46.5382, 'height': 10.814} | confidence=0.8646
+building_037 | type=scene_object | label=building | center_m=[-302.9785, -266.0075] | dimensions_m={'width': 32.6584, 'length': 51.936, 'height': 11.0422} | confidence=0.8713
+building_014 | type=scene_object | label=building | center_m=[484.8633, 266.2515] | dimensions_m={'width': 28.9776, 'length': 50.6705, 'height': 10.5884} | confidence=0.8692
+building_030 | type=scene_object | label=building | center_m=[-39.0625, -172.7828] | dimensions_m={'width': 26.6208, 'length': 57.2448, 'height': 10.5204} | confidence=0.8605
+building_029 | type=scene_object | label=building | center_m=[269.043, -163.9973] | dimensions_m={'width': 25.4582, 'length': 51.5802, 'height': 9.9554} | confidence=0.8585
+building_016 | type=scene_object | label=building | center_m=[-86.9141, 244.5317] | dimensions_m={'width': 26.5881, 'length': 30.2968, 'height': 10.508} | confidence=0.8818
+building_035 | type=scene_object | label=building | center_m=[-23.6816, -235.258] | dimensions_m={'width': 31.8989, 'length': 34.8883, 'height': 11.0044} | confidence=0.8738
+building_032 | type=scene_object | label=building | center_m=[-348.1445, -196.211] | dimensions_m={'width': 26.471, 'length': 45.016, 'height': 10.75} | confidence=0.8627
+building_002 | type=scene_object | label=building | center_m=[390.625, -228.6688] | dimensions_m={'width': 20.9523, 'length': 36.495, 'height': 7.8801} | confidence=0.76
+building_007 | type=scene_object | label=building | center_m=[377.9297, -266.9837] | dimensions_m={'width': 14.6861, 'length': 21.9363, 'height': 7.259} | confidence=0.76
+building_005 | type=scene_object | label=building | center_m=[395.5078, -268.4479] | dimensions_m={'width': 11.4926, 'length': 21.069, 'height': 7.4664} | confidence=0.76
+building_004 | type=scene_object | label=building | center_m=[359.8633, -232.3295] | dimensions_m={'width': 9.8293, 'length': 21.0554, 'height': 6.9121} | confidence=0.76
+building_006 | type=scene_object | label=building | center_m=[372.3145, -251.1208] | dimensions_m={'width': 6.0365, 'length': 26.4017, 'height': 8.2803} | confidence=0.76
+building_003 | type=scene_object | label=building | center_m=[352.2949, -217.9309] | dimensions_m={'width': 6.6382, 'length': 12.2067, 'height': 6.5901} | confidence=0.76
+point_pano_000 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[73.7305, 229.1569] | dimensions_m={} | confidence=None
+point_pano_001 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[61.5234, 151.063] | dimensions_m={} | confidence=None
+point_pano_002 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[449.707, 103.7185] | dimensions_m={} | confidence=None
+point_pano_003 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[-59.5703, -318.4769] | dimensions_m={} | confidence=None
+point_pano_004 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[29.7852, -306.7628] | dimensions_m={} | confidence=None
+point_pano_005 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[353.0273, 31.9697] | dimensions_m={} | confidence=None
+point_pano_006 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[-212.4023, 57.3502] | dimensions_m={} | confidence=None
+point_pano_007 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[208.0078, 299.9295] | dimensions_m={} | confidence=None
+point_pano_008 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[-237.793, -45.1481] | dimensions_m={} | confidence=None
+point_pano_009 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[102.0508, -257.466] | dimensions_m={} | confidence=None
+point_pano_010 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[427.7344, 12.9343] | dimensions_m={} | confidence=None
+point_pano_011 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[468.75, -35.3863] | dimensions_m={} | confidence=None
+point_pano_012 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[-72.2656, -85.6593] | dimensions_m={} | confidence=None
+point_pano_013 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[140.1367, 60.7668] | dimensions_m={} | confidence=None
+point_pano_014 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[474.1211, -171.0745] | dimensions_m={} | confidence=None
+point_pano_015 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[26.8555, -231.1093] | dimensions_m={} | confidence=None
+point_pano_016 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[462.4023, -312.6198] | dimensions_m={} | confidence=None
+point_pano_017 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[-397.9492, 332.1433] | dimensions_m={} | confidence=None
+point_pano_018 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[-34.668, 230.6212] | dimensions_m={} | confidence=None
+point_pano_019 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[-378.418, -284.3108] | dimensions_m={} | confidence=None
+point_pano_020 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[251.9531, 270.6443] | dimensions_m={} | confidence=None
+point_pano_021 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[154.2969, 148.6225] | dimensions_m={} | confidence=None
+point_pano_022 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[78.125, -210.6096] | dimensions_m={} | confidence=None
+point_pano_023 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[-134.7656, -16.839] | dimensions_m={} | confidence=None
+point_pano_024 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[321.2891, 122.2658] | dimensions_m={} | confidence=None
+point_pano_025 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[296.875, -61.2549] | dimensions_m={} | confidence=None
+point_pano_026 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[-224.6094, -158.8724] | dimensions_m={} | confidence=None
+point_pano_027 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[395.0195, -23.1841] | dimensions_m={} | confidence=None
+point_pano_028 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[-303.2227, -265.7634] | dimensions_m={} | confidence=None
+point_pano_029 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[484.8633, 266.2515] | dimensions_m={} | confidence=None
+point_pano_030 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[-39.0625, -172.5388] | dimensions_m={} | confidence=None
+point_pano_031 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[269.043, -163.7532] | dimensions_m={} | confidence=None
+point_pano_032 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[-86.9141, 244.7757] | dimensions_m={} | confidence=None
+point_pano_033 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[-23.9258, -235.014] | dimensions_m={} | confidence=None
+point_pano_034 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[-348.1445, -195.967] | dimensions_m={} | confidence=None
+point_pano_035 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[390.625, -228.6688] | dimensions_m={} | confidence=None
+point_pano_036 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[377.9297, -266.7396] | dimensions_m={} | confidence=None
+point_pano_037 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[395.5078, -268.2039] | dimensions_m={} | confidence=None
+point_pano_038 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[359.8633, -232.0854] | dimensions_m={} | confidence=None
+point_pano_039 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[372.0703, -251.1208] | dimensions_m={} | confidence=None
+point_pano_040 | type=point_panorama | label=Detected Satellite Object Style-Matched 360 Reference | center_m=[352.0508, -217.9309] | dimensions_m={} | confidence=None
+EDGES
+terrain -> building_008 | type=contains | distance_m=0.0
+terrain -> building_012 | type=contains | distance_m=0.0
+terrain -> building_018 | type=contains | distance_m=0.0
+terrain -> building_040 | type=contains | distance_m=0.0
+terrain -> building_039 | type=contains | distance_m=0.0
+terrain -> building_021 | type=contains | distance_m=0.0
+terrain -> building_019 | type=contains | distance_m=0.0
+terrain -> building_009 | type=contains | distance_m=0.0
+terrain -> building_026 | type=contains | distance_m=0.0
+terrain -> building_036 | type=contains | distance_m=0.0
+terrain -> building_022 | type=contains | distance_m=0.0
+terrain -> building_025 | type=contains | distance_m=0.0
+terrain -> building_001 | type=contains | distance_m=0.0
+terrain -> building_020 | type=contains | distance_m=0.0
+terrain -> building_031 | type=contains | distance_m=0.0
+terrain -> building_034 | type=contains | distance_m=0.0
+terrain -> building_041 | type=contains | distance_m=0.0
+terrain -> building_013 | type=contains | distance_m=0.0
+terrain -> building_015 | type=contains | distance_m=0.0
+terrain -> building_038 | type=contains | distance_m=0.0
+terrain -> building_010 | type=contains | distance_m=0.0
+terrain -> building_011 | type=contains | distance_m=0.0
+terrain -> building_033 | type=contains | distance_m=0.0
+terrain -> building_023 | type=contains | distance_m=0.0
+terrain -> building_017 | type=contains | distance_m=0.0
+terrain -> building_027 | type=contains | distance_m=0.0
+terrain -> building_028 | type=contains | distance_m=0.0
+terrain -> building_024 | type=contains | distance_m=0.0
+terrain -> building_037 | type=contains | distance_m=0.0
+terrain -> building_014 | type=contains | distance_m=0.0
+terrain -> building_030 | type=contains | distance_m=0.0
+terrain -> building_029 | type=contains | distance_m=0.0
+terrain -> building_016 | type=contains | distance_m=0.0
+terrain -> building_035 | type=contains | distance_m=0.0
+terrain -> building_032 | type=contains | distance_m=0.0
+terrain -> building_002 | type=contains | distance_m=0.0
+terrain -> building_007 | type=contains | distance_m=0.0
+terrain -> building_005 | type=contains | distance_m=0.0
+terrain -> building_004 | type=contains | distance_m=0.0
+terrain -> building_006 | type=contains | distance_m=0.0
+terrain -> building_003 | type=contains | distance_m=0.0
+building_008 -> building_012 | type=near_object | distance_m=79.0422
+building_008 -> building_015 | type=near_object | distance_m=108.4084
+building_008 -> building_011 | type=near_object | distance_m=113.9155
+building_008 -> building_009 | type=near_object | distance_m=151.7865
+building_008 -> building_016 | type=near_object | distance_m=161.3787
+building_011 -> building_012 | type=near_object | distance_m=92.8056
+building_012 -> building_020 | type=near_object | distance_m=120.0668
+building_012 -> building_015 | type=near_object | distance_m=124.8291
+building_012 -> building_016 | type=near_object | distance_m=175.4141
+building_018 -> building_022 | type=near_object | distance_m=93.1683
+building_018 -> building_021 | type=near_object | distance_m=120.0531
+building_017 -> building_018 | type=near_object | distance_m=129.5088
+building_018 -> building_024 | type=near_object | distance_m=137.864
+building_018 -> building_025 | type=near_object | distance_m=140.1938
+building_039 -> building_040 | type=near_object | distance_m=90.1201
+building_035 -> building_040 | type=near_object | distance_m=90.5313
+building_034 -> building_040 | type=near_object | distance_m=122.8923
+building_030 -> building_040 | type=near_object | distance_m=147.0965
+building_036 -> building_040 | type=near_object | distance_m=172.6673
+building_034 -> building_039 | type=near_object | distance_m=75.7102
+building_036 -> building_039 | type=near_object | distance_m=87.3413
+building_035 -> building_039 | type=near_object | distance_m=89.4304
+building_033 -> building_039 | type=near_object | distance_m=107.5111
+building_021 -> building_024 | type=near_object | distance_m=69.3202
+building_021 -> building_022 | type=near_object | distance_m=76.8575
+building_017 -> building_021 | type=near_object | distance_m=95.4814
+building_021 -> building_027 | type=near_object | distance_m=109.1648
+building_019 -> building_026 | type=near_object | distance_m=105.5963
+building_019 -> building_023 | type=near_object | distance_m=107.2085
+building_001 -> building_019 | type=near_object | distance_m=200.0541
+building_019 -> building_028 | type=near_object | distance_m=216.5808
+building_009 -> building_010 | type=near_object | distance_m=52.8092
+building_009 -> building_011 | type=near_object | distance_m=160.5574
+building_009 -> building_012 | type=near_object | distance_m=208.8514
+building_009 -> building_017 | type=near_object | distance_m=211.043
+building_023 -> building_026 | type=near_object | distance_m=106.6105
+building_026 -> building_028 | type=near_object | distance_m=114.458
+building_001 -> building_026 | type=near_object | distance_m=170.1755
+building_026 -> building_032 | type=near_object | distance_m=187.0234
+building_033 -> building_036 | type=near_object | distance_m=52.9399
+building_034 -> building_036 | type=near_object | distance_m=79.7617
+building_035 -> building_036 | type=near_object | distance_m=127.9616
+building_030 -> building_036 | type=near_object | distance_m=164.9077
+building_022 -> building_024 | type=near_object | distance_m=48.5684
+building_022 -> building_025 | type=near_object | distance_m=63.5393
+building_022 -> building_027 | type=near_object | distance_m=150.5473
+building_024 -> building_025 | type=near_object | distance_m=74.7333
+building_021 -> building_025 | type=near_object | distance_m=133.8975
+building_025 -> building_031 | type=near_object | distance_m=136.0384
+building_001 -> building_023 | type=near_object | distance_m=92.965
+building_001 -> building_030 | type=near_object | distance_m=93.008
+building_001 -> building_035 | type=near_object | distance_m=157.0581
+building_001 -> building_028 | type=near_object | distance_m=169.023
+building_011 -> building_020 | type=near_object | distance_m=89.192
+building_008 -> building_020 | type=near_object | distance_m=181.3277
+building_017 -> building_020 | type=near_object | distance_m=191.3068
+building_020 -> building_027 | type=near_object | distance_m=198.4432
+building_002 -> building_031 | type=near_object | distance_m=101.4961
+building_005 -> building_031 | type=near_object | distance_m=125.1103
+building_006 -> building_031 | type=near_object | distance_m=129.5482
+building_004 -> building_031 | type=near_object | distance_m=129.7421
+building_003 -> building_031 | type=near_object | distance_m=130.667
+building_034 -> building_035 | type=near_object | distance_m=50.9504
+building_033 -> building_034 | type=near_object | distance_m=54.9894
+building_030 -> building_034 | type=near_object | distance_m=88.2009
+building_005 -> building_041 | type=near_object | distance_m=80.5008
+building_007 -> building_041 | type=near_object | distance_m=96.3428
+building_006 -> building_041 | type=near_object | distance_m=109.417
+building_002 -> building_041 | type=near_object | distance_m=110.7967
+building_004 -> building_041 | type=near_object | distance_m=130.5763
+building_015 -> building_016 | type=near_object | distance_m=54.0662
+building_011 -> building_015 | type=near_object | distance_m=205.9891
+building_037 -> building_038 | type=near_object | distance_m=77.4489
+building_032 -> building_038 | type=near_object | distance_m=93.308
+building_028 -> building_038 | type=near_object | distance_m=198.2847
+building_010 -> building_011 | type=near_object | distance_m=156.2884
+building_010 -> building_017 | type=near_object | distance_m=164.1037
+building_008 -> building_010 | type=near_object | distance_m=182.9877
+building_033 -> building_035 | type=near_object | distance_m=104.7479
+building_030 -> building_033 | type=near_object | distance_m=123.1413
+building_023 -> building_028 | type=near_object | distance_m=168.0637
+building_023 -> building_030 | type=near_object | distance_m=182.7608
+building_017 -> building_022 | type=near_object | distance_m=152.2458
+building_017 -> building_024 | type=near_object | distance_m=162.8525
+building_024 -> building_027 | type=near_object | distance_m=105.5858
+building_027 -> building_029 | type=near_object | distance_m=106.2098
+building_003 -> building_027 | type=near_object | distance_m=165.9587
+building_028 -> building_032 | type=near_object | distance_m=128.9842
+building_028 -> building_037 | type=near_object | distance_m=132.5422
+building_032 -> building_037 | type=near_object | distance_m=83.1355
+building_014 -> building_018 | type=near_object | distance_m=166.5302
+building_014 -> building_017 | type=near_object | distance_m=217.8966
+building_030 -> building_035 | type=near_object | distance_m=64.3407
+building_003 -> building_029 | type=near_object | distance_m=99.1953
+building_004 -> building_029 | type=near_object | distance_m=113.6557
+building_006 -> building_029 | type=near_object | distance_m=135.1129
+building_002 -> building_029 | type=near_object | distance_m=137.712
+building_002 -> building_006 | type=near_object | distance_m=28.9718
+building_002 -> building_004 | type=near_object | distance_m=30.9787
+building_002 -> building_003 | type=near_object | distance_m=39.8058
+building_002 -> building_005 | type=near_object | distance_m=40.0777
+building_002 -> building_007 | type=near_object | distance_m=40.3634
+building_006 -> building_007 | type=near_object | distance_m=16.8274
+building_005 -> building_007 | type=near_object | distance_m=17.639
+building_004 -> building_007 | type=near_object | distance_m=39.0808
+building_003 -> building_007 | type=near_object | distance_m=55.3473
+building_005 -> building_006 | type=near_object | distance_m=28.951
+building_004 -> building_005 | type=near_object | distance_m=50.7451
+building_003 -> building_005 | type=near_object | distance_m=66.478
+building_003 -> building_004 | type=near_object | distance_m=16.2665
+building_004 -> building_006 | type=near_object | distance_m=22.5421
+building_003 -> building_006 | type=near_object | distance_m=38.7602
+point_pano_000 -> building_008 | type=visual_evidence_for | distance_m=0.0
+point_pano_000 -> building_008 | type=dimension_reference_for | distance_m=0.0
+point_pano_001 -> building_012 | type=visual_evidence_for | distance_m=0.0
+point_pano_001 -> building_012 | type=dimension_reference_for | distance_m=0.0
+point_pano_002 -> building_018 | type=visual_evidence_for | distance_m=0.244
+point_pano_002 -> building_018 | type=dimension_reference_for | distance_m=0.244
+point_pano_003 -> building_040 | type=visual_evidence_for | distance_m=0.2441
+point_pano_003 -> building_040 | type=dimension_reference_for | distance_m=0.2441
+point_pano_004 -> building_039 | type=visual_evidence_for | distance_m=0.2441
+point_pano_004 -> building_039 | type=dimension_reference_for | distance_m=0.2441
+point_pano_005 -> building_021 | type=visual_evidence_for | distance_m=0.2442
+point_pano_005 -> building_021 | type=dimension_reference_for | distance_m=0.2442
+point_pano_006 -> building_019 | type=visual_evidence_for | distance_m=0.3452
+point_pano_006 -> building_019 | type=dimension_reference_for | distance_m=0.3452
+point_pano_007 -> building_009 | type=visual_evidence_for | distance_m=0.0
+point_pano_007 -> building_009 | type=dimension_reference_for | distance_m=0.0
+point_pano_008 -> building_026 | type=visual_evidence_for | distance_m=0.3452
+point_pano_008 -> building_026 | type=dimension_reference_for | distance_m=0.3452
+point_pano_009 -> building_036 | type=visual_evidence_for | distance_m=0.3452
+point_pano_009 -> building_036 | type=dimension_reference_for | distance_m=0.3452
+point_pano_010 -> building_022 | type=visual_evidence_for | distance_m=0.0
+point_pano_010 -> building_022 | type=dimension_reference_for | distance_m=0.0
+point_pano_011 -> building_025 | type=visual_evidence_for | distance_m=0.2441
+point_pano_011 -> building_025 | type=dimension_reference_for | distance_m=0.2441
+point_pano_012 -> building_001 | type=visual_evidence_for | distance_m=0.244
+point_pano_012 -> building_001 | type=dimension_reference_for | distance_m=0.244
+point_pano_013 -> building_020 | type=visual_evidence_for | distance_m=0.3452
+point_pano_013 -> building_020 | type=dimension_reference_for | distance_m=0.3452
+point_pano_014 -> building_031 | type=visual_evidence_for | distance_m=0.3452
+point_pano_014 -> building_031 | type=dimension_reference_for | distance_m=0.3452
+point_pano_015 -> building_034 | type=visual_evidence_for | distance_m=0.2441
+point_pano_015 -> building_034 | type=dimension_reference_for | distance_m=0.2441
+point_pano_016 -> building_041 | type=visual_evidence_for | distance_m=0.3452
+point_pano_016 -> building_041 | type=dimension_reference_for | distance_m=0.3452
+point_pano_017 -> building_013 | type=visual_evidence_for | distance_m=0.2441
+point_pano_017 -> building_013 | type=dimension_reference_for | distance_m=0.2441
+point_pano_018 -> building_015 | type=visual_evidence_for | distance_m=0.0
+point_pano_018 -> building_015 | type=dimension_reference_for | distance_m=0.0
+point_pano_019 -> building_038 | type=visual_evidence_for | distance_m=0.3452
+point_pano_019 -> building_038 | type=dimension_reference_for | distance_m=0.3452
+point_pano_020 -> building_010 | type=visual_evidence_for | distance_m=0.0
+point_pano_020 -> building_010 | type=dimension_reference_for | distance_m=0.0
+point_pano_021 -> building_011 | type=visual_evidence_for | distance_m=0.0
+point_pano_021 -> building_011 | type=dimension_reference_for | distance_m=0.0
+point_pano_022 -> building_033 | type=visual_evidence_for | distance_m=0.0
+point_pano_022 -> building_033 | type=dimension_reference_for | distance_m=0.0
+point_pano_023 -> building_023 | type=visual_evidence_for | distance_m=0.244
+point_pano_023 -> building_023 | type=dimension_reference_for | distance_m=0.244
+point_pano_024 -> building_017 | type=visual_evidence_for | distance_m=0.3452
+point_pano_024 -> building_017 | type=dimension_reference_for | distance_m=0.3452
+point_pano_025 -> building_027 | type=visual_evidence_for | distance_m=0.2441
+point_pano_025 -> building_027 | type=dimension_reference_for | distance_m=0.2441
+point_pano_026 -> building_028 | type=visual_evidence_for | distance_m=0.244
+point_pano_026 -> building_028 | type=dimension_reference_for | distance_m=0.244
+point_pano_027 -> building_024 | type=visual_evidence_for | distance_m=0.2442
+point_pano_027 -> building_024 | type=dimension_reference_for | distance_m=0.2442
+point_pano_028 -> building_037 | type=visual_evidence_for | distance_m=0.3452
+point_pano_028 -> building_037 | type=dimension_reference_for | distance_m=0.3452
+point_pano_029 -> building_014 | type=visual_evidence_for | distance_m=0.0
+point_pano_029 -> building_014 | type=dimension_reference_for | distance_m=0.0
+point_pano_030 -> building_030 | type=visual_evidence_for | distance_m=0.244
+point_pano_030 -> building_030 | type=dimension_reference_for | distance_m=0.244
+point_pano_031 -> building_029 | type=visual_evidence_for | distance_m=0.2441
+point_pano_031 -> building_029 | type=dimension_reference_for | distance_m=0.2441
+point_pano_032 -> building_016 | type=visual_evidence_for | distance_m=0.244
+point_pano_032 -> building_016 | type=dimension_reference_for | distance_m=0.244
+point_pano_033 -> building_035 | type=visual_evidence_for | distance_m=0.3452
+point_pano_033 -> building_035 | type=dimension_reference_for | distance_m=0.3452
+point_pano_034 -> building_032 | type=visual_evidence_for | distance_m=0.244
+point_pano_034 -> building_032 | type=dimension_reference_for | distance_m=0.244
+point_pano_035 -> building_002 | type=visual_evidence_for | distance_m=0.0
+point_pano_035 -> building_002 | type=dimension_reference_for | distance_m=0.0
+point_pano_036 -> building_007 | type=visual_evidence_for | distance_m=0.2441
+point_pano_036 -> building_007 | type=dimension_reference_for | distance_m=0.2441
+point_pano_037 -> building_005 | type=visual_evidence_for | distance_m=0.244
+point_pano_037 -> building_005 | type=dimension_reference_for | distance_m=0.244
+point_pano_038 -> building_004 | type=visual_evidence_for | distance_m=0.2441
+point_pano_038 -> building_004 | type=dimension_reference_for | distance_m=0.2441
+point_pano_039 -> building_006 | type=visual_evidence_for | distance_m=0.2442
+point_pano_039 -> building_006 | type=dimension_reference_for | distance_m=0.2442
+point_pano_040 -> building_003 | type=visual_evidence_for | distance_m=0.2441
+point_pano_040 -> building_003 | type=dimension_reference_for | distance_m=0.2441
