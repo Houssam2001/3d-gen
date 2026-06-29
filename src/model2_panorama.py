@@ -16,7 +16,7 @@ class AIPanoramaGenerationModel:
         "Avoid map labels, flat roof blobs, warped satellite texture, aerial viewpoint, duplicated windows, floating buildings, distorted people, and abstract painterly style."
     )
 
-    def run(self, *, input_image, tile_mosaic_path, downloaded_tiles=None, scraped_images=None, scraped_images_analysis=None, output_dir, use_pix2pix=False, pix2pix_repo=None, gemini_api_key=None, hf_token=None, lat=None, lon=None, area_width_m=None, area_height_m=None, point_grid_rows=5, point_grid_cols=7, max_point_panoramas=64, panorama_style_reference=None, require_ai_panoramas=False):
+    def run(self, *, input_image, tile_mosaic_path, downloaded_tiles=None, scraped_images=None, scraped_images_analysis=None, output_dir, use_pix2pix=False, pix2pix_repo=None, gemini_api_key=None, hf_token=None, lat=None, lon=None, area_width_m=None, area_height_m=None, point_grid_rows=5, point_grid_cols=7, max_point_panoramas=64, panorama_style_reference=None, require_ai_panoramas=False, use_local_sd=None, local_sd_model="stabilityai/sd-turbo"):
         out=ensure_dir(output_dir); stitched=out/'panorama_stitched.png'; enhanced=out/'panorama_enhanced.png'
         
         mosaic_file = tile_mosaic_path
@@ -150,7 +150,9 @@ class AIPanoramaGenerationModel:
             gemini_api_key=gemini_api_key,
             hf_token=hf_token,
             panorama_style_reference=panorama_style_reference,
-            require_ai_panoramas=require_ai_panoramas
+            require_ai_panoramas=require_ai_panoramas,
+            use_local_sd=use_local_sd,
+            local_sd_model=local_sd_model
         )
         return {'panorama_stitched':str(stitched),'panorama_enhanced':str(enhanced),'panorama_with_points':str(points_map_path) if points_map_path.exists() else None,'point_panoramas':point_panoramas,'prompt':str(prompt),'method':'tile_mosaic_plus_ai_enhancement' if mosaic_file else 'input_image_plus_ai_enhancement','downloaded_tiles':downloaded_tiles,'scraped_images':scraped_images,'scraped_images_analysis':scraped_images_analysis}
 
@@ -370,8 +372,98 @@ class AIPanoramaGenerationModel:
 
         # Mild sharpening after blends.
         return ImageEnhance.Sharpness(pano).enhance(1.08)
+
+    def generate_ai_360_locally(self, *, prompt_text, control_image_path, output_path, model_id="stabilityai/sd-turbo", reference_image_path=None, style_reference_path=None):
+        import torch
+        from diffusers import StableDiffusionImg2ImgPipeline
+        try:
+            if not hasattr(self, '_local_pipe') or getattr(self, '_local_pipe_model_id', None) != model_id:
+                print(f"Loading local image generation model '{model_id}' onto MPS/CPU...")
+                device = "mps" if torch.backends.mps.is_available() else "cpu"
+                pipe = StableDiffusionImg2ImgPipeline.from_pretrained(
+                    model_id,
+                    torch_dtype=torch.float16 if device == "mps" else torch.float32,
+                    variant="fp16" if device == "mps" else None
+                )
+                pipe.to(device)
+                if device == "mps":
+                    print("Casting model parameters to float32 in memory to prevent NaNs/black images on MPS...")
+                    pipe.to(torch.float32)
+                pipe.enable_attention_slicing()
+                self._local_pipe = pipe
+                self._local_pipe_model_id = model_id
+                self._local_device = device
+                print("Local model loaded successfully!")
+                
+            # Load control image at 1024x512
+            control_img = Image.open(control_image_path).convert("RGB").resize((1024, 512), Image.Resampling.LANCZOS)
+            
+            style_path = Path(style_reference_path) if style_reference_path else None
+            if style_path and style_path.exists():
+                print(f"Blending style reference image {style_path.name} to establish ground-level base...")
+                style = Image.open(style_path).convert('RGB').resize((1024, 512), Image.Resampling.LANCZOS)
+                style = ImageEnhance.Contrast(style).enhance(1.05)
+                style = ImageEnhance.Brightness(style).enhance(1.0)
+                control_soft = control_img.filter(ImageFilter.GaussianBlur(radius=5))
+                control_img = Image.blend(style, control_soft, 0.14)
+            
+            ref_path = Path(reference_image_path) if reference_image_path else None
+            if ref_path and ref_path.exists():
+                print(f"Blending real reference photo {ref_path.name} into the local generation control image...")
+                try:
+                    ref = Image.open(ref_path).convert('RGB')
+                    ref.thumbnail((380, 220), Image.Resampling.LANCZOS)
+                    patch = Image.new('RGB', (420, 250), (0, 0, 0))
+                    patch.paste(ref, ((420 - ref.width) // 2, (250 - ref.height) // 2))
+                    patch = patch.filter(ImageFilter.GaussianBlur(radius=0.4))
+                    
+                    import numpy as np
+                    mask_np = np.zeros((250, 420), dtype=np.float32)
+                    cy, cx = 125, 210
+                    for y in range(250):
+                        for x in range(420):
+                            dx = abs(x - cx) / 210.0
+                            dy = abs(y - cy) / 125.0
+                            mask_np[y, x] = max(0.0, 1.0 - max(dx, dy)) ** 0.8 * 128.0 # slightly stronger blend for SD input guidance
+                    mask = Image.fromarray(mask_np.astype('uint8'), mode='L')
+                    control_img.paste(patch, (302, 210), mask)
+                except Exception as blend_err:
+                    print(f"Warning: Failed to blend reference photo into generation init image: {blend_err}")
+            
+            init_img = control_img.resize((512, 512), Image.Resampling.LANCZOS)
+            
+            print(f"Running local Stable Diffusion Image-to-Image inference (Device={self._local_device})...")
+            # We use a strength of 0.45 and num_inference_steps=5 to get exactly 2 denoising steps
+            # This avoids VAE decoding crashes due to 0 denoising steps.
+            strength_val = 0.45
+            steps_val = 5
+            
+            result = self._local_pipe(
+                prompt=prompt_text,
+                image=init_img,
+                strength=strength_val,
+                guidance_scale=0.0,
+                num_inference_steps=steps_val
+            ).images[0]
+            
+            result.resize((1024, 512), Image.Resampling.LANCZOS).save(output_path)
+            return {
+                "provider": "local_diffusers",
+                "model": model_id,
+                "api_status": "success",
+                "device": self._local_device,
+                "prompt": prompt_text
+            }
+        except Exception as e:
+            print(f"Local diffusers generation failed: {e}")
+            return {
+                "provider": "local_diffusers",
+                "model": model_id,
+                "api_status": "failed",
+                "error": str(e)
+            }
     
-    def generate_point_panoramas(self, *, input_image, scraped_images_analysis, output_dir, gemini_api_key=None, hf_token=None, panorama_style_reference=None, require_ai_panoramas=False):
+    def generate_point_panoramas(self, *, input_image, scraped_images_analysis, output_dir, gemini_api_key=None, hf_token=None, panorama_style_reference=None, require_ai_panoramas=False, use_local_sd=None, local_sd_model="stabilityai/sd-turbo"):
         import numpy as np
         import cv2
         from PIL import ImageDraw, ImageFont, ImageOps
@@ -475,13 +567,23 @@ class AIPanoramaGenerationModel:
             if panorama_360_path.exists() and panorama_meta_path.exists():
                 try:
                     existing_meta = json.loads(panorama_meta_path.read_text())
-                    existing_is_ai = existing_meta.get("provider") in {"gemini", "huggingface"} and existing_meta.get("api_status") == "success"
+                    existing_is_ai = existing_meta.get("provider") in {"gemini", "huggingface", "local_diffusers"} and existing_meta.get("api_status") == "success"
                     generation_metadata = existing_meta
                 except Exception:
                     existing_is_ai = False
             style_ref = panorama_style_reference if panorama_style_reference and Path(panorama_style_reference).exists() else None
             force_style_regen = bool(style_ref and not existing_is_ai)
-            if panorama_360_path.exists() and (existing_is_ai or (not gemini_api_key and not force_style_regen)):
+            
+            use_local_sd_resolved = False
+            if use_local_sd is not False:
+                try:
+                    import torch
+                    import diffusers
+                    use_local_sd_resolved = True
+                except ImportError:
+                    use_local_sd_resolved = False
+
+            if panorama_360_path.exists() and (existing_is_ai or (not gemini_api_key and not force_style_regen and not use_local_sd_resolved)):
                 print(f"Preserving existing AI 360-degree panorama at {panorama_360_path}")
                 generated_via_api = True
             
@@ -513,6 +615,32 @@ class AIPanoramaGenerationModel:
                 except Exception as gem_err:
                     generation_metadata = {"provider": "gemini", "api_status": "failed", "error": str(gem_err)}
                     print(f"Gemini AI generation failed for point {idx}: {gem_err}")
+            
+            elif use_local_sd_resolved:
+                try:
+                    print(f"Generating local 360-degree panorama for point {idx} via local model '{local_sd_model}'...")
+                    ai_prompt = self.build_point_ai_prompt(
+                        idx=idx,
+                        lat=lat,
+                        lon=lon,
+                        px=px,
+                        py=py,
+                        item=item,
+                        has_style_reference=bool(style_ref)
+                    )
+                    generation_metadata = self.generate_ai_360_locally(
+                        prompt_text=ai_prompt,
+                        control_image_path=str(warped_enhanced_path),
+                        output_path=panorama_360_path,
+                        model_id=local_sd_model,
+                        reference_image_path=img_path_str,
+                        style_reference_path=style_ref
+                    )
+                    if generation_metadata.get("api_status") == "success":
+                        generated_via_api = True
+                except Exception as local_err:
+                    generation_metadata = {"provider": "local_diffusers", "api_status": "failed", "error": str(local_err)}
+                    print(f"Local generation failed for point {idx}: {local_err}")
                     
             elif hf_token:
                 try:

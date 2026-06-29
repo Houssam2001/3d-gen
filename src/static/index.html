@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satellite AI Fusion 3D Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/index.css">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navbar -->
+        <header class="navbar">
+            <div class="brand">
+                <div class="logo-circle">
+                    <i data-lucide="globe" class="brand-icon animate-spin-slow"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>Satellite AI Fusion 3D</h1>
+                    <p>Procedural 3D City Builder & AI Panorama Synthesizer</p>
+                </div>
+            </div>
+            
+            <div class="header-controls">
+                <div id="status-badge" class="status-badge status-idle">
+                    <span class="status-dot"></span>
+                    <span id="status-text">SYSTEM IDLE</span>
+                </div>
+                <button id="btn-cancel" class="btn btn-danger" disabled>
+                    <i data-lucide="x-circle"></i> Cancel Run
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Body Grid -->
+        <main class="main-content">
+            <!-- Left Panel: Inputs & Map -->
+            <section class="left-panel card">
+                <div class="card-header">
+                    <i data-lucide="sliders" class="header-icon"></i>
+                    <h2>Parameters & Bounding Box</h2>
+                </div>
+                
+                <div class="tabs">
+                    <button id="tab-coords" class="tab-btn active">Coordinates</button>
+                    <button id="tab-address" class="tab-btn">Search Location</button>
+                </div>
+
+                <div class="tab-content" id="content-coords">
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label for="input-lat">Latitude</label>
+                            <input type="number" id="input-lat" step="0.000001" value="50.800689" placeholder="e.g. 50.800689">
+                        </div>
+                        <div class="input-group">
+                            <label for="input-lon">Longitude</label>
+                            <input type="number" id="input-lon" step="0.000001" value="-2.7451297" placeholder="e.g. -2.7451297">
+                        </div>
+                        <div class="input-group">
+                            <label for="input-width">Width (meters)</label>
+                            <input type="number" id="input-width" value="1000" placeholder="e.g. 1000">
+                        </div>
+                        <div class="input-group">
+                            <label for="input-height">Height (meters)</label>
+                            <input type="number" id="input-height" value="717" placeholder="e.g. 717">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content hidden" id="content-address">
+                    <div class="input-group">
+                        <label for="input-address">Address / Place Name</label>
+                        <div class="search-box">
+                            <input type="text" id="input-address" placeholder="e.g. Parnham House, Dorset">
+                            <button id="btn-geocode" class="btn btn-secondary">
+                                <i data-lucide="search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-divider">Advanced Settings</div>
+                
+                <div class="advanced-settings">
+                    <div class="input-group-row">
+                        <div class="input-group">
+                            <label for="input-zoom">Zoom Level</label>
+                            <select id="input-zoom">
+                                <option value="17">17 (Further)</option>
+                                <option value="18" selected>18 (Optimal)</option>
+                                <option value="19">19 (Closer)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="input-grid">Tile Grid Size</label>
+                            <select id="input-grid">
+                                <option value="3" selected>3 x 3</option>
+                                <option value="5">5 x 5</option>
+                                <option value="7">7 x 7</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="chk-download" checked>
+                            <span>Download Satellite Tiles (ESRI)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="chk-osm" checked>
+                            <span>Fetch OSM Buildings & Features</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="map-container">
+                    <div id="map"></div>
+                    <div class="map-overlay-info">
+                        <i data-lucide="info" size="14"></i> Drag or zoom map. Clicking "Map Area" bounds input.
+                    </div>
+                </div>
+
+                <button id="btn-run" class="btn btn-primary btn-block">
+                    <i data-lucide="play" class="btn-icon"></i> Generate 3D Scene
+                </button>
+            </section>
+
+            <!-- Center Panel: 3D Viewport -->
+            <section class="center-panel card">
+                <div class="card-header">
+                    <i data-lucide="box" class="header-icon"></i>
+                    <h2>Interactive 3D Viewport</h2>
+                    <div class="viewport-actions">
+                        <button id="btn-fullscreen-3d" class="icon-btn" title="Toggle Fullscreen">
+                            <i data-lucide="maximize"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="viewport-wrapper">
+                    <div id="three-container"></div>
+                    
+                    <div id="viewport-overlay" class="viewport-overlay">
+                        <div class="overlay-content">
+                            <i data-lucide="box" class="giant-icon"></i>
+                            <h3>No 3D Model Loaded</h3>
+                            <p>Generate a scene or run the pipeline to visualize the 3D model here.</p>
+                            <button id="btn-load-latest" class="btn btn-secondary hidden">
+                                <i data-lucide="refresh-cw"></i> Load Latest Output GLB
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="viewport-instructions">
+                        <span><b class="control-key">Left Click + Drag</b> Orbit</span>
+                        <span><b class="control-key">Right Click + Drag</b> Pan</span>
+                        <span><b class="control-key">Scroll</b> Zoom</span>
+                    </div>
+
+                    <div id="object-details-card" class="object-details-card hidden">
+                        <button class="close-card-btn">&times;</button>
+                        <h4 id="card-obj-title">Building Detail</h4>
+                        <div class="card-detail-content">
+                            <p><strong>OSM ID:</strong> <span id="card-obj-id">-</span></p>
+                            <p><strong>Dimensions (m):</strong> <span id="card-obj-dims">-</span></p>
+                            <p><strong>Type:</strong> <span id="card-obj-type">-</span></p>
+                            <p><strong>Levels:</strong> <span id="card-obj-levels">-</span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Detections & Images -->
+            <section class="right-panel card">
+                <div class="card-header">
+                    <i data-lucide="image" class="header-icon"></i>
+                    <h2>AI Image Insights</h2>
+                </div>
+                
+                <div class="right-tabs">
+                    <button id="rtab-overview" class="rtab-btn active">Assets</button>
+                    <button id="rtab-objects" class="rtab-btn">Detections</button>
+                </div>
+
+                <!-- Tab content: Assets -->
+                <div class="rtab-content" id="rcontent-overview">
+                    <div class="assets-gallery">
+                        <div class="asset-item">
+                            <h3>Enhanced Satellite / Panorama</h3>
+                            <div class="img-preview-box">
+                                <img id="img-panorama" src="" alt="Enhanced Top-down Mosaic">
+                                <span class="placeholder-text">Not Generated Yet</span>
+                            </div>
+                        </div>
+                        <div class="asset-item">
+                            <h3>Segmented Depth Map</h3>
+                            <div class="img-preview-box">
+                                <img id="img-depth" src="" alt="Depth map representation">
+                                <span class="placeholder-text">Not Generated Yet</span>
+                            </div>
+                        </div>
+                        <div class="asset-item">
+                            <h3>Thermal Heat Map</h3>
+                            <div class="img-preview-box">
+                                <img id="img-heat" src="" alt="Thermal Heat Map representation">
+                                <span class="placeholder-text">Not Generated Yet</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab content: Detections -->
+                <div class="rtab-content hidden" id="rcontent-objects">
+                    <div class="detections-container">
+                        <div class="stats-bar">
+                            <div class="stat-card">
+                                <span class="stat-value" id="stat-count">0</span>
+                                <span class="stat-label">Objects Found</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-value" id="stat-max-h">0m</span>
+                                <span class="stat-label">Max Height</span>
+                            </div>
+                        </div>
+                        
+                        <div class="detections-list-wrapper">
+                            <ul id="detections-list" class="detections-list">
+                                <!-- Populated dynamically -->
+                                <li class="empty-list-message">No objects parsed yet. Run a generation first.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Panel: Console logs -->
+        <footer class="console-panel card">
+            <div class="card-header collapsible" id="console-header">
+                <div class="header-left">
+                    <i data-lucide="terminal" class="header-icon"></i>
+                    <h2>Execution Log Console</h2>
+                </div>
+                <div class="header-right">
+                    <button id="btn-clear-logs" class="btn btn-text-only" title="Clear Logs">
+                        <i data-lucide="trash-2"></i> Clear
+                    </button>
+                    <i data-lucide="chevron-up" class="toggle-icon"></i>
+                </div>
+            </div>
+            
+            <div class="console-body" id="console-body">
+                <pre id="log-output" class="log-output">System initialized. Awaiting pipeline instruction...</pre>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- Three.js and modules loaded as imports in index.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <!-- Custom JS -->
+    <script type="module" src="/static/index.js"></script>
+</body>
+</html>

@@ -6,6 +6,7 @@ import numpy as np
 import trimesh
 from PIL import Image
 from utils import ensure_dir, save_json
+from hunyuan3d_client import Hunyuan3DClient
 
 
 def get_building_color(img_path, bbox_px, default_color=[165, 75, 60, 255]):
@@ -1063,7 +1064,7 @@ def save_gpl_graph(path, graph):
 
 
 class SceneFusion3DModel:
-    def run(self, *, image_path, panorama_path, enhanced_path, depth_path, heat_path, objects, area_width_m, area_height_m, image_width_px, image_height_px, output_glb, output_dir, point_panoramas=None, scraped_images_analysis=None):
+    def run(self, *, image_path, panorama_path, enhanced_path, depth_path, heat_path, objects, area_width_m, area_height_m, image_width_px, image_height_px, output_glb, output_dir, point_panoramas=None, scraped_images_analysis=None, gemini_api_key=None, hf_token=None, use_local_hunyuan3d=False):
         out = ensure_dir(output_dir)
         scene = trimesh.Scene()
         object_image_width_px = image_width_px
@@ -1336,6 +1337,71 @@ class SceneFusion3DModel:
             obj_center_px = (x + w / 2.0, y + h / 2.0)
             facade_texture_source = nearest_generated_visual_source(obj_center_px, point_panoramas)
             roof_texture = crop_roof_texture(enhanced_path, obj['bbox_px'])
+
+            # --- HUNYUAN3D-OMNI INTEGRATION START ---
+            hunyuan_mesh_loaded = False
+            best_pano = None
+            best_dist = float('inf')
+            for pano in (point_panoramas or []):
+                px = pano.get('pixel_x')
+                py = pano.get('pixel_y')
+                if px is not None and py is not None:
+                    dist = math.hypot(px - obj_center_px[0], py - obj_center_px[1])
+                    if dist < best_dist:
+                        best_dist = dist
+                        best_pano = pano
+            
+            input_image_for_3d = None
+            if best_pano and best_dist < 600:
+                input_image_for_3d = best_pano.get('reference_photo') or best_pano.get('panorama_360')
+                
+            if input_image_for_3d and Path(input_image_for_3d).exists():
+                print(f"Attempting to generate 3D model for {obj['object_id']} using Hunyuan3D-Omni from {Path(input_image_for_3d).name}...")
+                try:
+                    client_hy = Hunyuan3DClient(hf_token=hf_token, use_local=use_local_hunyuan3d)
+                    caption_hy = f"A detailed 3D building mesh for {obj.get('label', 'building')}"
+                    model_path = client_hy.generate_3d_mesh(
+                        image_path=input_image_for_3d,
+                        caption=caption_hy,
+                        object_id=obj['object_id'],
+                        gemini_api_key=gemini_api_key
+                    )
+                    
+                    if model_path and Path(model_path).exists():
+                        loaded_mesh = trimesh.load(model_path)
+                        if isinstance(loaded_mesh, trimesh.Scene):
+                            geoms = list(loaded_mesh.geometry.values())
+                            if geoms:
+                                loaded_mesh = trimesh.util.concatenate(geoms)
+                            else:
+                                loaded_mesh = None
+                                
+                        if loaded_mesh is not None:
+                            bbox = loaded_mesh.bounding_box.extents
+                            curr_x = max(bbox[0], 1e-6)
+                            curr_y = max(bbox[1], 1e-6)
+                            curr_z = max(bbox[2], 1e-6)
+                            
+                            scale_x = width_m / curr_x
+                            scale_y = length_m / curr_y
+                            scale_z = height_m / curr_z
+                            
+                            loaded_mesh.apply_scale([scale_x, scale_y, scale_z])
+                            
+                            centroid = loaded_mesh.centroid
+                            loaded_mesh.apply_translation(-centroid)
+                            loaded_mesh.apply_translation((cx, cy, centroid_z + height_m / 2.0))
+                            
+                            scene.add_geometry(loaded_mesh, node_name=f"{obj['object_id']}_hunyuan3d")
+                            detail_stats['building_meshes'] += 1
+                            hunyuan_mesh_loaded = True
+                            print(f"Successfully added Hunyuan3D detailed mesh for {obj['object_id']} to the scene.")
+                except Exception as hy_err:
+                    print(f"Hunyuan3D generation failed for {obj['object_id']}, falling back to procedural extrusion: {hy_err}")
+            # --- HUNYUAN3D-OMNI INTEGRATION END ---
+
+            if hunyuan_mesh_loaded:
+                continue
 
             if not should_use_gabled_roof(cleaned_v, footprint_area_m2):
                 # Large buildings: flat roof (commercial/institutional)

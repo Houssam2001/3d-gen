@@ -44,12 +44,15 @@ def parse_args():
     p.add_argument('--gemini-api-key', default=None)
     p.add_argument('--hf-token', default=None)
     p.add_argument('--ai-object-detector', default='auto', choices=['auto','gemini','none'], help='Internet AI detector for satellite objects')
-    p.add_argument('--max-internet-images', type=int, default=80, help='Maximum internet/reference images to collect for the place')
     p.add_argument('--point-grid-rows', type=int, default=5, help='Rows of satellite survey points for generated panoramas')
     p.add_argument('--point-grid-cols', type=int, default=7, help='Columns of satellite survey points for generated panoramas')
     p.add_argument('--max-point-panoramas', type=int, default=64, help='Maximum generated point panoramas from references plus satellite survey grid')
     p.add_argument('--panorama-style-reference', default='outputs/panorama_point_2_360.png', help='Optional image whose style/composition should guide AI 360 panorama generation')
     p.add_argument('--require-ai-panoramas', action='store_true', help='Fail instead of using local fallback images when an AI 360 panorama cannot be generated')
+    p.add_argument('--use-local-sd', type=str, default='auto', choices=['auto', 'true', 'false'], help='Use local Stable Diffusion model via diffusers')
+    p.add_argument('--local-sd-model', default='stabilityai/sd-turbo', help='Local image generation model ID')
+    p.add_argument('--max-internet-images', type=int, default=80, help='Maximum internet/reference images to collect for the place')
+    p.add_argument('--use-local-hunyuan3d', action='store_true', help='Use local Hunyuan3D pipeline for shape generation')
     return p.parse_args()
 
 def calibrate_scale(geo, img_path):
@@ -122,6 +125,19 @@ def main():
     use_osm = False if a.no_use_osm else a.use_osm
     
     gemini_key = a.gemini_api_key or os.environ.get('GEMINI_API_KEY')
+    hf_token = a.hf_token or os.environ.get('HF_TOKEN')
+    
+    # Resolve local SD settings
+    use_local_sd = a.use_local_sd
+    if use_local_sd == 'auto':
+        try:
+            import torch
+            import diffusers
+            use_local_sd_resolved = True
+        except ImportError:
+            use_local_sd_resolved = False
+    else:
+        use_local_sd_resolved = (use_local_sd == 'true')
     
     lat = a.lat
     lon = a.lon
@@ -267,7 +283,29 @@ def main():
     style_reference = a.panorama_style_reference if a.panorama_style_reference and Path(a.panorama_style_reference).exists() else None
     if style_reference:
         print(f"Using panorama style reference: {style_reference}")
-    pano=AIPanoramaGenerationModel().run(input_image=img_path, tile_mosaic_path=geo.tile_mosaic_path, downloaded_tiles=geo.downloaded_tiles, scraped_images=geo.scraped_images, scraped_images_analysis=geo.scraped_images_analysis, output_dir=str(out), use_pix2pix=a.use_pix2pix, pix2pix_repo=a.pix2pix_repo, gemini_api_key=gemini_key, hf_token=a.hf_token, lat=geo.lat, lon=geo.lon, area_width_m=geo.area_width_m, area_height_m=geo.area_height_m, point_grid_rows=a.point_grid_rows, point_grid_cols=a.point_grid_cols, max_point_panoramas=a.max_point_panoramas, panorama_style_reference=style_reference, require_ai_panoramas=a.require_ai_panoramas)
+    pano=AIPanoramaGenerationModel().run(
+        input_image=img_path,
+        tile_mosaic_path=geo.tile_mosaic_path,
+        downloaded_tiles=geo.downloaded_tiles,
+        scraped_images=geo.scraped_images,
+        scraped_images_analysis=geo.scraped_images_analysis,
+        output_dir=str(out),
+        use_pix2pix=a.use_pix2pix,
+        pix2pix_repo=a.pix2pix_repo,
+        gemini_api_key=gemini_key,
+        hf_token=a.hf_token,
+        lat=geo.lat,
+        lon=geo.lon,
+        area_width_m=geo.area_width_m,
+        area_height_m=geo.area_height_m,
+        point_grid_rows=a.point_grid_rows,
+        point_grid_cols=a.point_grid_cols,
+        max_point_panoramas=a.max_point_panoramas,
+        panorama_style_reference=style_reference,
+        require_ai_panoramas=a.require_ai_panoramas,
+        use_local_sd=use_local_sd_resolved,
+        local_sd_model=a.local_sd_model
+    )
     
     # Run Depth/Heat/Object model (now creates outputs/panorama_dimensions.png)
     understanding=DepthHeatObjectModel().run(image_path=pano['panorama_enhanced'], output_dir=str(out), metres_per_pixel_x=geo.metres_per_pixel_x, metres_per_pixel_y=geo.metres_per_pixel_y, lat=geo.lat, lon=geo.lon, area_width_m=geo.area_width_m, area_height_m=geo.area_height_m, osm_buildings=geo.osm_buildings, monodepth_repo=a.monodepth_repo, external_depth_map=a.depth_map, default_building_height_m=a.default_building_height_m, ai_object_detector=a.ai_object_detector, gemini_api_key=gemini_key)
@@ -310,7 +348,9 @@ def main():
             gemini_api_key=gemini_key,
             hf_token=a.hf_token,
             panorama_style_reference=style_reference,
-            require_ai_panoramas=a.require_ai_panoramas
+            require_ai_panoramas=a.require_ai_panoramas,
+            use_local_sd=use_local_sd_resolved,
+            local_sd_model=a.local_sd_model
         )
         existing_keys = {(p.get('pixel_x'), p.get('pixel_y')) for p in pano.get('point_panoramas', [])}
         for item in object_point_panoramas:
@@ -320,7 +360,7 @@ def main():
                 existing_keys.add(key)
     
     # Run 3D Scene Fusion
-    scene=SceneFusion3DModel().run(image_path=img_path, panorama_path=pano['panorama_stitched'], enhanced_path=pano['panorama_enhanced'], depth_path=understanding['depth_map'], heat_path=understanding['heat_map'], objects=understanding['objects'], area_width_m=area_w, area_height_m=area_h, image_width_px=geo.image_width_px, image_height_px=geo.image_height_px, output_glb=a.output, output_dir=str(out), point_panoramas=pano.get('point_panoramas', []), scraped_images_analysis=geo.scraped_images_analysis)
+    scene=SceneFusion3DModel().run(image_path=img_path, panorama_path=pano['panorama_stitched'], enhanced_path=pano['panorama_enhanced'], depth_path=understanding['depth_map'], heat_path=understanding['heat_map'], objects=understanding['objects'], area_width_m=area_w, area_height_m=area_h, image_width_px=geo.image_width_px, image_height_px=geo.image_height_px, output_glb=a.output, output_dir=str(out), point_panoramas=pano.get('point_panoramas', []), scraped_images_analysis=geo.scraped_images_analysis, gemini_api_key=gemini_key, hf_token=hf_token, use_local_hunyuan3d=a.use_local_hunyuan3d)
     
     save_json(out/'points_panoramas_metadata.json', pano.get('point_panoramas', []))
     summary={'status':'success','panorama':pano,'understanding':{k:v for k,v in understanding.items() if k!='objects'},'object_count':len(understanding['objects']),'scene':scene}
@@ -343,7 +383,11 @@ def main():
     pt_panos = pano.get('point_panoramas', [])
     print(f"Point panoramas generated: {len(pt_panos)} items. Metadata saved to {out/'points_panoramas_metadata.json'}")
     for item in pt_panos:
-        print(f"  - Point #{item['point_index']}: Lat={item['lat']:.6f}, Lon={item['lon']:.6f} -> 360 Panorama: {item['panorama_360']} | Composite: {item['synthesized_composite']}")
+        lat_val = item.get('lat')
+        lon_val = item.get('lon')
+        lat_str = f"{lat_val:.6f}" if lat_val is not None else "N/A"
+        lon_str = f"{lon_val:.6f}" if lon_val is not None else "N/A"
+        print(f"  - Point #{item['point_index']}: Lat={lat_str}, Lon={lon_str} -> 360 Panorama: {item['panorama_360']} | Composite: {item['synthesized_composite']}")
 
 if __name__=='__main__':
     main()

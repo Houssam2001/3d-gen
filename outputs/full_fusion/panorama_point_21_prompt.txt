@@ -1,5 +1,0 @@
-Synthesize a 360-degree street-view panorama for point 21 at coordinates Lat=50.803866, Lon=-2.739872.
-Use the polar warped satellite geometry as the spatial guide (roads, lawns, building footprints).
-Inject details, textures, and facades from the reference ground photo: Furze_Lane_off_A3066_-_geograph.org.uk_-_6596196.jpg.
-Classified purpose: Other/Unclassified.
-Ensure the perspective is realistic, horizontal yaw sweep covers 360 degrees, and lighting matches.

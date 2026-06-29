@@ -1,5 +1,0 @@
-{
-  "provider": "local_fallback",
-  "api_status": "fallback_used",
-  "reason": "AI image generation was unavailable or failed"
-}

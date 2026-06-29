@@ -1,5 +1,0 @@
-Synthesize a 360-degree street-view panorama for point 8 at coordinates Lat=50.79993, Lon=-2.7446, pixel=(1100, 907).
-Use the polar warped satellite geometry as the spatial guide (roads, lawns, building footprints).
-Inject details, textures, and facades from the reference photo or generated satellite crop: Parnham_House_-_geograph.org.uk_-_1178676.jpg.
-Classified purpose: Ground/Street-Level Photo.
-Ensure the perspective is realistic, horizontal yaw sweep covers 360 degrees, and lighting matches.
