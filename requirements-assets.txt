@@ -1,0 +1,2 @@
+# Optional asset preparation only; not required for scene generation.
+fast-simplification==0.2.0

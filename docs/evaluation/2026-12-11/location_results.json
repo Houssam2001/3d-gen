@@ -1,0 +1,500 @@
+[
+  {
+    "id": "sydney",
+    "lat": -33.857198,
+    "lon": 151.2151234,
+    "width": 250,
+    "height": 250,
+    "status": "passed",
+    "resolved_lat": -33.857198,
+    "resolved_lon": 151.2151234,
+    "objects": 97,
+    "geometry_count": 497,
+    "glb_bytes": 8220768,
+    "elapsed_seconds": 14.128,
+    "scene_extents_m": [
+      250.0,
+      28.267262458801277,
+      250.0
+    ],
+    "horizontal_extent_tolerance_m": 0.25,
+    "source_status": {
+      "imagery": {
+        "zoom": 18,
+        "requested_zoom": 18,
+        "bounds_wgs84_unwrapped": [
+          151.21377122014817,
+          -33.858320888968734,
+          151.21647557985185,
+          -33.85607511103126
+        ],
+        "tile_range": [
+          241182,
+          157299,
+          241184,
+          157301
+        ],
+        "crop_px": [
+          130.02150010317564,
+          108.64949031174183,
+          634.1506877690554,
+          612.7786780297756
+        ],
+        "output_size": [
+          504,
+          504
+        ],
+        "tile_count": 9,
+        "center_wgs84": [
+          -33.857198,
+          151.2151234
+        ],
+        "area_m": [
+          250.0,
+          250.0
+        ],
+        "pixel_alignment": "north_up_requested_extent",
+        "status": "available",
+        "missing_tiles": 0,
+        "cache_hits": 9,
+        "provider": "Esri World Imagery",
+        "fallback_attempts": [],
+        "attribution": "Esri World Imagery and its imagery contributors",
+        "imagery_capture_date": null
+      },
+      "osm": {
+        "status": "available",
+        "source": "OpenStreetMap",
+        "endpoint": "https://api.openstreetmap.org/api/0.6/map.json",
+        "snapshot": "cache/osm/f1aa2cfc5a04870dc517444f89fb5f065ec4b33b13224abc83a687b8ff506451.json",
+        "retrieved_at_utc": "2026-11-10T00:18:57.616731+00:00"
+      },
+      "terrain": {
+        "status": "available",
+        "source": "Open-Meteo Elevation API",
+        "warning": null
+      },
+      "trees": {
+        "status": "approximate",
+        "count": 0,
+        "source": "satellite RGB texture and vegetation",
+        "warning": "Image-only tree positions are unverified and heights are canopy-size assumptions; lawns and shadows can still be misclassified."
+      }
+    },
+    "max_building_height_m": 9.0,
+    "quality": {
+      "rendering": {
+        "scene_detail": "enhanced",
+        "trees": "auto",
+        "max_tree_display_height_m": 18.0
+      },
+      "status": "approximate",
+      "warnings": [
+        "Image-only tree positions are unverified and heights are canopy-size assumptions; lawns and shadows can still be misclassified.",
+        "Some building heights are assumed; no metric reconstruction accuracy is established.",
+        "Facade materials and window spacing use inferred visual presets unless an explicit reference profile is supplied."
+      ],
+      "source_status": {
+        "imagery": {
+          "zoom": 18,
+          "requested_zoom": 18,
+          "bounds_wgs84_unwrapped": [
+            151.21377122014817,
+            -33.858320888968734,
+            151.21647557985185,
+            -33.85607511103126
+          ],
+          "tile_range": [
+            241182,
+            157299,
+            241184,
+            157301
+          ],
+          "crop_px": [
+            130.02150010317564,
+            108.64949031174183,
+            634.1506877690554,
+            612.7786780297756
+          ],
+          "output_size": [
+            504,
+            504
+          ],
+          "tile_count": 9,
+          "center_wgs84": [
+            -33.857198,
+            151.2151234
+          ],
+          "area_m": [
+            250.0,
+            250.0
+          ],
+          "pixel_alignment": "north_up_requested_extent",
+          "status": "available",
+          "missing_tiles": 0,
+          "cache_hits": 9,
+          "provider": "Esri World Imagery",
+          "fallback_attempts": [],
+          "attribution": "Esri World Imagery and its imagery contributors",
+          "imagery_capture_date": null
+        },
+        "osm": {
+          "status": "available",
+          "source": "OpenStreetMap",
+          "endpoint": "https://api.openstreetmap.org/api/0.6/map.json",
+          "snapshot": "cache/osm/f1aa2cfc5a04870dc517444f89fb5f065ec4b33b13224abc83a687b8ff506451.json",
+          "retrieved_at_utc": "2026-11-10T00:18:57.616731+00:00"
+        },
+        "terrain": {
+          "status": "available",
+          "source": "Open-Meteo Elevation API",
+          "warning": null
+        },
+        "trees": {
+          "status": "approximate",
+          "count": 0,
+          "source": "satellite RGB texture and vegetation",
+          "warning": "Image-only tree positions are unverified and heights are canopy-size assumptions; lawns and shadows can still be misclassified."
+        }
+      },
+      "building_source": "auto",
+      "objects": 97,
+      "geometry_is_validated": false,
+      "export_axes": "X east, Y up, Z south",
+      "units": "metres"
+    },
+    "output_dir": "/Users/houssammachmechh/Desktop/hvn-labs/satellite_ai_fusion_3d/outputs/roof_geometry_upgrade/live_cases/sydney"
+  },
+  {
+    "id": "new_york",
+    "lat": 40.7484,
+    "lon": -73.9857,
+    "width": 200,
+    "height": 200,
+    "status": "passed",
+    "resolved_lat": 40.7484,
+    "resolved_lon": -73.9857,
+    "objects": 55,
+    "geometry_count": 246,
+    "glb_bytes": 24142728,
+    "elapsed_seconds": 15.235,
+    "scene_extents_m": [
+      200.0,
+      437.3461608886719,
+      200.0
+    ],
+    "horizontal_extent_tolerance_m": 0.25,
+    "source_status": {
+      "imagery": {
+        "zoom": 18,
+        "requested_zoom": 18,
+        "bounds_wgs84_unwrapped": [
+          -73.9868857590824,
+          40.747501688825004,
+          -73.98451424091759,
+          40.74929831117499
+        ],
+        "tile_range": [
+          77196,
+          98526,
+          77198,
+          98527
+        ],
+        "crop_px": [
+          100.84947278350592,
+          9.699776448309422,
+          542.9325005486608,
+          451.78280425816774
+        ],
+        "output_size": [
+          442,
+          442
+        ],
+        "tile_count": 6,
+        "center_wgs84": [
+          40.7484,
+          -73.9857
+        ],
+        "area_m": [
+          200.0,
+          200.0
+        ],
+        "pixel_alignment": "north_up_requested_extent",
+        "status": "available",
+        "missing_tiles": 0,
+        "cache_hits": 6,
+        "provider": "Esri World Imagery",
+        "fallback_attempts": [],
+        "attribution": "Esri World Imagery and its imagery contributors",
+        "imagery_capture_date": null
+      },
+      "osm": {
+        "status": "available",
+        "source": "OpenStreetMap",
+        "endpoint": "https://api.openstreetmap.org/api/0.6/map.json",
+        "snapshot": "cache/osm/7bd15b832b5701f8c9fcee874e8ed9ead45b4cf0d68e262bccb3c9a9ef3a8367.json",
+        "retrieved_at_utc": "2026-11-10T00:18:57.544158+00:00"
+      },
+      "terrain": {
+        "status": "available",
+        "source": "Open-Meteo Elevation API",
+        "warning": null
+      },
+      "trees": {
+        "status": "approximate",
+        "count": 13,
+        "source": "satellite RGB texture and vegetation",
+        "warning": "Image-only tree positions are unverified and heights are canopy-size assumptions; lawns and shadows can still be misclassified."
+      }
+    },
+    "max_building_height_m": 443.2,
+    "quality": {
+      "rendering": {
+        "scene_detail": "enhanced",
+        "trees": "auto",
+        "max_tree_display_height_m": 18.0
+      },
+      "status": "approximate",
+      "warnings": [
+        "Image-only tree positions are unverified and heights are canopy-size assumptions; lawns and shadows can still be misclassified.",
+        "Some building heights are assumed; no metric reconstruction accuracy is established.",
+        "Facade materials and window spacing use inferred visual presets unless an explicit reference profile is supplied."
+      ],
+      "source_status": {
+        "imagery": {
+          "zoom": 18,
+          "requested_zoom": 18,
+          "bounds_wgs84_unwrapped": [
+            -73.9868857590824,
+            40.747501688825004,
+            -73.98451424091759,
+            40.74929831117499
+          ],
+          "tile_range": [
+            77196,
+            98526,
+            77198,
+            98527
+          ],
+          "crop_px": [
+            100.84947278350592,
+            9.699776448309422,
+            542.9325005486608,
+            451.78280425816774
+          ],
+          "output_size": [
+            442,
+            442
+          ],
+          "tile_count": 6,
+          "center_wgs84": [
+            40.7484,
+            -73.9857
+          ],
+          "area_m": [
+            200.0,
+            200.0
+          ],
+          "pixel_alignment": "north_up_requested_extent",
+          "status": "available",
+          "missing_tiles": 0,
+          "cache_hits": 6,
+          "provider": "Esri World Imagery",
+          "fallback_attempts": [],
+          "attribution": "Esri World Imagery and its imagery contributors",
+          "imagery_capture_date": null
+        },
+        "osm": {
+          "status": "available",
+          "source": "OpenStreetMap",
+          "endpoint": "https://api.openstreetmap.org/api/0.6/map.json",
+          "snapshot": "cache/osm/7bd15b832b5701f8c9fcee874e8ed9ead45b4cf0d68e262bccb3c9a9ef3a8367.json",
+          "retrieved_at_utc": "2026-11-10T00:18:57.544158+00:00"
+        },
+        "terrain": {
+          "status": "available",
+          "source": "Open-Meteo Elevation API",
+          "warning": null
+        },
+        "trees": {
+          "status": "approximate",
+          "count": 13,
+          "source": "satellite RGB texture and vegetation",
+          "warning": "Image-only tree positions are unverified and heights are canopy-size assumptions; lawns and shadows can still be misclassified."
+        }
+      },
+      "building_source": "auto",
+      "objects": 55,
+      "geometry_is_validated": false,
+      "export_axes": "X east, Y up, Z south",
+      "units": "metres"
+    },
+    "output_dir": "/Users/houssammachmechh/Desktop/hvn-labs/satellite_ai_fusion_3d/outputs/roof_geometry_upgrade/live_cases/new_york"
+  },
+  {
+    "id": "althorp_image_only",
+    "lat": 52.2800647,
+    "lon": -1.0018243,
+    "width": 500,
+    "height": 500,
+    "status": "passed",
+    "resolved_lat": 52.2800647,
+    "resolved_lon": -1.0018243,
+    "objects": 2,
+    "geometry_count": 25,
+    "glb_bytes": 16601364,
+    "elapsed_seconds": 4.76,
+    "scene_extents_m": [
+      500.0,
+      37.958967061003655,
+      500.0
+    ],
+    "horizontal_extent_tolerance_m": 0.25,
+    "source_status": {
+      "imagery": {
+        "zoom": 18,
+        "requested_zoom": 18,
+        "bounds_wgs84_unwrapped": [
+          -1.0054950575990682,
+          52.27781892206252,
+          -0.9981535424009318,
+          52.28231047793747
+        ],
+        "tile_range": [
+          130339,
+          86255,
+          130345,
+          86260
+        ],
+        "crop_px": [
+          210.13590808957815,
+          40.08042627573013,
+          1578.6935330480337,
+          1408.6380527615547
+        ],
+        "output_size": [
+          1369,
+          1369
+        ],
+        "tile_count": 42,
+        "center_wgs84": [
+          52.2800647,
+          -1.0018243
+        ],
+        "area_m": [
+          500.0,
+          500.0
+        ],
+        "pixel_alignment": "north_up_requested_extent",
+        "status": "available",
+        "missing_tiles": 0,
+        "cache_hits": 42,
+        "provider": "Esri World Imagery",
+        "fallback_attempts": [],
+        "attribution": "Esri World Imagery and its imagery contributors",
+        "imagery_capture_date": null
+      },
+      "osm": {
+        "status": "available",
+        "source": "OpenStreetMap",
+        "endpoint": "https://api.openstreetmap.org/api/0.6/map.json",
+        "snapshot": "cache/osm/51d2d629b685994db1b7caecdae58bb787fd7e1883adcaf3bb026a0d5611a38f.json",
+        "retrieved_at_utc": "2026-11-10T00:19:13.256131+00:00"
+      },
+      "terrain": {
+        "status": "available",
+        "source": "Open-Meteo Elevation API",
+        "warning": null
+      },
+      "trees": {
+        "status": "approximate",
+        "count": 111,
+        "source": "satellite RGB texture and vegetation",
+        "warning": "Image-only tree positions are unverified and heights are canopy-size assumptions; lawns and shadows can still be misclassified."
+      }
+    },
+    "max_building_height_m": 9.0,
+    "quality": {
+      "rendering": {
+        "scene_detail": "enhanced",
+        "trees": "auto",
+        "max_tree_display_height_m": 18.0
+      },
+      "status": "approximate",
+      "warnings": [
+        "Image-only tree positions are unverified and heights are canopy-size assumptions; lawns and shadows can still be misclassified.",
+        "Some building heights are assumed; no metric reconstruction accuracy is established.",
+        "Facade materials and window spacing use inferred visual presets unless an explicit reference profile is supplied."
+      ],
+      "source_status": {
+        "imagery": {
+          "zoom": 18,
+          "requested_zoom": 18,
+          "bounds_wgs84_unwrapped": [
+            -1.0054950575990682,
+            52.27781892206252,
+            -0.9981535424009318,
+            52.28231047793747
+          ],
+          "tile_range": [
+            130339,
+            86255,
+            130345,
+            86260
+          ],
+          "crop_px": [
+            210.13590808957815,
+            40.08042627573013,
+            1578.6935330480337,
+            1408.6380527615547
+          ],
+          "output_size": [
+            1369,
+            1369
+          ],
+          "tile_count": 42,
+          "center_wgs84": [
+            52.2800647,
+            -1.0018243
+          ],
+          "area_m": [
+            500.0,
+            500.0
+          ],
+          "pixel_alignment": "north_up_requested_extent",
+          "status": "available",
+          "missing_tiles": 0,
+          "cache_hits": 42,
+          "provider": "Esri World Imagery",
+          "fallback_attempts": [],
+          "attribution": "Esri World Imagery and its imagery contributors",
+          "imagery_capture_date": null
+        },
+        "osm": {
+          "status": "available",
+          "source": "OpenStreetMap",
+          "endpoint": "https://api.openstreetmap.org/api/0.6/map.json",
+          "snapshot": "cache/osm/51d2d629b685994db1b7caecdae58bb787fd7e1883adcaf3bb026a0d5611a38f.json",
+          "retrieved_at_utc": "2026-11-10T00:19:13.256131+00:00"
+        },
+        "terrain": {
+          "status": "available",
+          "source": "Open-Meteo Elevation API",
+          "warning": null
+        },
+        "trees": {
+          "status": "approximate",
+          "count": 111,
+          "source": "satellite RGB texture and vegetation",
+          "warning": "Image-only tree positions are unverified and heights are canopy-size assumptions; lawns and shadows can still be misclassified."
+        }
+      },
+      "building_source": "auto",
+      "objects": 2,
+      "geometry_is_validated": false,
+      "export_axes": "X east, Y up, Z south",
+      "units": "metres"
+    },
+    "output_dir": "/Users/houssammachmechh/Desktop/hvn-labs/satellite_ai_fusion_3d/outputs/roof_geometry_upgrade/live_cases/althorp_image_only"
+  }
+]

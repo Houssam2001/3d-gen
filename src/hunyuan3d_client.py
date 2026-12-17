@@ -7,11 +7,12 @@ from utils import ensure_dir
 class Hunyuan3DClient:
     _disabled = False
 
-    def __init__(self, cache_dir="cache/hunyuan3d_cache", space_name="tencent/Hunyuan3D-2", hf_token=None, use_local=False):
+    def __init__(self, cache_dir="cache/hunyuan3d_cache", space_name=None, hf_token=None, use_local=False, model_id=None):
         import os
         self.cache_dir = Path(cache_dir)
         ensure_dir(self.cache_dir)
-        self.space_name = space_name
+        self.space_name = space_name or os.environ.get("HUNYUAN3D_SPACE_NAME", "tencent/Hunyuan3D-2")
+        self.model_id = model_id or os.environ.get("HUNYUAN3D_MODEL_ID", "tencent/Hunyuan3D-2")
         self.hf_token = hf_token or os.environ.get("HF_TOKEN")
         self.use_local = use_local or (os.environ.get("USE_LOCAL_HUNYUAN3D", "").lower() == "true")
         self._client = None
@@ -21,12 +22,11 @@ class Hunyuan3DClient:
         if self._client is None:
             from gradio_client import Client
             print(f"Connecting to hosted Hunyuan3D Space '{self.space_name}'...")
-            self._client = Client(self.space_name, hf_token=self.hf_token)
+            self._client = Client(self.space_name, token=self.hf_token)
         return self._client
 
     def _generate_3d_mesh_local(self, image_path, object_id):
         import torch
-        from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
         import trimesh
         
         cache_file = self.cache_dir / f"hunyuan_{object_id}.glb"
@@ -35,25 +35,71 @@ class Hunyuan3DClient:
             if self._local_pipeline is None:
                 device = "mps" if torch.backends.mps.is_available() else "cpu"
                 dtype = torch.float16
-                print(f"  [Hunyuan3D-Local] Loading local pipeline on device '{device}' with dtype '{dtype}'...")
-                self._local_pipeline = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(
-                    "tencent/Hunyuan3D-2",
-                    device=device,
-                    dtype=dtype
+                print(f"  [Hunyuan3D-Local] Loading local pipeline on device '{device}' with dtype '{dtype}' from model '{self.model_id}'...")
+
+                if "HY-World" in self.model_id or "HunyuanWorld" in self.model_id:
+                    from hyworld2.worldrecon.pipeline import WorldMirrorPipeline
+                    self._local_pipeline = WorldMirrorPipeline.from_pretrained(
+                        self.model_id,
+                        enable_bf16=(dtype == torch.bfloat16 or dtype == torch.float16)
+                    )
+                else:
+                    from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
+                    self._local_pipeline = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(
+                        self.model_id,
+                        device=device,
+                        dtype=dtype
+                    )
+
+            if "HY-World" in self.model_id or "HunyuanWorld" in self.model_id:
+                # Running HY-World-2.0 locally
+                output_sub_dir = self.cache_dir / f"hyworld_{object_id}"
+                output_sub_dir.mkdir(parents=True, exist_ok=True)
+                print(f"  [Hunyuan3D-Local] Running HY-World-2.0 pipeline on {image_path}...")
+                result_dir = self._local_pipeline(
+                    input_path=str(image_path),
+                    output_path=str(output_sub_dir)
                 )
                 
-            local_steps = int(os.environ.get("HUNYUAN3D_LOCAL_STEPS", "15"))
-            mesh_list = self._local_pipeline(
-                image=str(image_path),
-                num_inference_steps=local_steps,
-                octree_resolution=256,
-                output_type='trimesh'
-            )[0]
-            
-            combined = trimesh.util.concatenate(mesh_list)
-            combined.export(str(cache_file))
-            print(f"  [Hunyuan3D-Local] Successfully generated and cached 3D mesh locally: {cache_file}")
-            return str(cache_file)
+                # Check for GLB/OBJ/PLY in output directory
+                result_path = Path(result_dir or output_sub_dir)
+                glb_files = list(result_path.glob("**/*.glb"))
+                obj_files = list(result_path.glob("**/*.obj"))
+                ply_files = list(result_path.glob("**/*.ply"))
+
+                mesh_file = None
+                if glb_files:
+                    mesh_file = glb_files[0]
+                elif obj_files:
+                    mesh_file = obj_files[0]
+                elif ply_files:
+                    mesh_file = ply_files[0]
+
+                if mesh_file:
+                    loaded = trimesh.load(str(mesh_file))
+                    if isinstance(loaded, trimesh.Scene):
+                        geoms = list(loaded.geometry.values())
+                        if geoms:
+                            loaded = trimesh.util.concatenate(geoms)
+                    loaded.export(str(cache_file))
+                    print(f"  [Hunyuan3D-Local] Successfully generated, converted and cached 3D mesh: {cache_file}")
+                    return str(cache_file)
+                else:
+                    raise ValueError(f"No mesh file (.glb, .obj, .ply) found in HY-World output directory: {result_path}")
+            else:
+                # Existing Hunyuan3D-2 generation
+                local_steps = int(os.environ.get("HUNYUAN3D_LOCAL_STEPS", "15"))
+                mesh_list = self._local_pipeline(
+                    image=str(image_path),
+                    num_inference_steps=local_steps,
+                    octree_resolution=256,
+                    output_type='trimesh'
+                )[0]
+
+                combined = trimesh.util.concatenate(mesh_list)
+                combined.export(str(cache_file))
+                print(f"  [Hunyuan3D-Local] Successfully generated and cached 3D mesh locally: {cache_file}")
+                return str(cache_file)
         except Exception as e:
             print(f"  [Hunyuan3D-Local] Local generation failed: {e}")
             traceback.print_exc()
@@ -186,7 +232,7 @@ class Hunyuan3DClient:
 
     def generate_3d_mesh(self, image_path, caption="A 3D building model", object_id="building", gemini_api_key=None):
         """
-        Generate a 3D mesh from an input image using Tencent's Hunyuan3D-2 hosted Space.
+        Generate a 3D mesh from an input image using Tencent's Hunyuan3D-2 or HY-World-2.0 hosted Space.
         Caches the resulting .glb file locally to avoid redundant API queries.
         """
         if Hunyuan3DClient._disabled:
@@ -210,39 +256,148 @@ class Hunyuan3DClient:
             
         try:
             from gradio_client import handle_file
+            import trimesh
             client = self.get_client()
             
-            print(f"  [Hunyuan3D] Submitting image {img_path.name} to Hunyuan3D space...")
+            print(f"  [Hunyuan3D] Submitting image {img_path.name} to space '{self.space_name}'...")
             input_image = handle_file(str(img_path))
             
-            # Call /shape_generation endpoint
-            result = client.predict(
-                caption=caption,
-                image=input_image,
-                mv_image_front=None,
-                mv_image_back=None,
-                mv_image_left=None,
-                mv_image_right=None,
-                steps=15,  # Moderate steps for faster response
-                guidance_scale=5.0,
-                seed=1234,
-                octree_resolution=256,
-                check_box_rembg=True,
-                num_chunks=8000,
-                randomize_seed=True,
-                api_name="/shape_generation"
-            )
-            
-            # result tuple: (file_dict_or_path, html_out, stats, seed)
-            file_data = result[0]
-            glb_path = file_data.get("value") if isinstance(file_data, dict) else file_data
+            # Check space name to decide API payload format
+            if self.space_name == "tencent/Hunyuan3D-2":
+                # Call /shape_generation endpoint (legacy Hunyuan3D-2 API)
+                result = client.predict(
+                    caption=caption,
+                    image=input_image,
+                    mv_image_front=None,
+                    mv_image_back=None,
+                    mv_image_left=None,
+                    mv_image_right=None,
+                    steps=15,  # Moderate steps for faster response
+                    guidance_scale=5.0,
+                    seed=1234,
+                    octree_resolution=256,
+                    check_box_rembg=True,
+                    num_chunks=8000,
+                    randomize_seed=True,
+                    api_name="/shape_generation"
+                )
+                file_data = result[0]
+                glb_path = file_data.get("value") if isinstance(file_data, dict) else file_data
+            else:
+                # Dynamic Gradio client API explorer for other/newer spaces like tencent/HunyuanWorld-Mirror
+                api_info = client.view_api(return_format="dict")
+                target_endpoint = None
+
+                # Check named endpoints first
+                endpoints = api_info.get("named_endpoints", {})
+                for name, ep in endpoints.items():
+                    if any(x in name.lower() for x in ["predict", "reconstruct", "generate", "shape", "mirror", "run"]):
+                        target_endpoint = (name, ep)
+                        break
+
+                # Check unnamed endpoints if named not found
+                if not target_endpoint:
+                    endpoints_unnamed = api_info.get("unnamed_endpoints", {})
+                    for name, ep in endpoints_unnamed.items():
+                        if any(x in str(name).lower() for x in ["predict", "reconstruct", "generate", "shape", "mirror", "run"]):
+                            target_endpoint = (name, ep)
+                            break
+
+                # Fallback to first endpoint with parameters
+                if not target_endpoint:
+                    all_eps = {**endpoints, **api_info.get("unnamed_endpoints", {})}
+                    for name, ep in all_eps.items():
+                        if ep.get("parameters"):
+                            target_endpoint = (name, ep)
+                            break
+
+                if not target_endpoint:
+                    raise ValueError(f"No suitable API endpoint found in space '{self.space_name}'.")
+
+                endpoint_name, endpoint_info = target_endpoint
+                print(f"  [Hunyuan3D] Dynamic mode: Using endpoint '{endpoint_name}'")
+
+                params = endpoint_info.get("parameters", [])
+                kwargs = {}
+                for param in params:
+                    p_name = param.get("name")
+                    p_type = param.get("type", "")
+                    p_default = param.get("default")
+
+                    if p_name in ["image", "input_image", "img", "input_path", "video", "media"]:
+                        kwargs[p_name] = input_image
+                    elif p_name in ["caption", "prompt", "text"]:
+                        kwargs[p_name] = caption
+                    elif p_name == "steps":
+                        kwargs[p_name] = 15
+                    elif p_name == "guidance_scale":
+                        kwargs[p_name] = 5.0
+                    elif p_name == "seed":
+                        kwargs[p_name] = 1234
+                    elif p_name == "octree_resolution":
+                        kwargs[p_name] = 256
+                    elif p_name == "check_box_rembg":
+                        kwargs[p_name] = True
+                    elif p_name == "num_chunks":
+                        kwargs[p_name] = 8000
+                    elif p_name == "randomize_seed":
+                        kwargs[p_name] = True
+                    else:
+                        if p_default is not None:
+                            kwargs[p_name] = p_default
+                        elif "bool" in p_type.lower():
+                            kwargs[p_name] = False
+                        elif "num" in p_type.lower() or "int" in p_type.lower() or "float" in p_type.lower():
+                            kwargs[p_name] = 0
+                        else:
+                            kwargs[p_name] = None
+
+                if isinstance(endpoint_name, str) and endpoint_name.startswith("/"):
+                    kwargs["api_name"] = endpoint_name
+                result = client.predict(**kwargs)
+
+                # Walk the returned data structure to find a GLB, OBJ, or PLY file
+                glb_path = None
+                def find_mesh_file(data):
+                    if isinstance(data, str) and Path(data).exists():
+                        p = Path(data)
+                        if p.suffix.lower() in [".glb", ".obj", ".ply", ".gltf"]:
+                            return data
+                        elif p.is_dir():
+                            for ext in [".glb", ".obj", ".ply", ".gltf"]:
+                                files = list(p.glob(f"**/*{ext}"))
+                                if files:
+                                    return str(files[0])
+                    elif isinstance(data, dict):
+                        val = data.get("value") or data.get("name") or data.get("path")
+                        if val:
+                            res = find_mesh_file(val)
+                            if res:
+                                return res
+                    elif isinstance(data, (list, tuple)):
+                        for item in data:
+                            res = find_mesh_file(item)
+                            if res:
+                                return res
+                    return None
+                glb_path = find_mesh_file(result)
             
             if glb_path and Path(glb_path).exists():
-                shutil.copy(glb_path, cache_file)
-                print(f"  [Hunyuan3D] Successfully generated and cached 3D mesh: {cache_file} ({cache_file.stat().st_size} bytes)")
+                try:
+                    # Standardize format as GLB via trimesh load/export
+                    loaded = trimesh.load(glb_path)
+                    if isinstance(loaded, trimesh.Scene):
+                        geoms = list(loaded.geometry.values())
+                        if geoms:
+                            loaded = trimesh.util.concatenate(geoms)
+                    loaded.export(str(cache_file))
+                    print(f"  [Hunyuan3D] Successfully generated, converted, and cached 3D mesh: {cache_file} ({cache_file.stat().st_size} bytes)")
+                except Exception as tr_err:
+                    print(f"  [Hunyuan3D] Warning: Failed to convert/export mesh via trimesh, copying directly: {tr_err}")
+                    shutil.copy(glb_path, cache_file)
                 return str(cache_file)
             else:
-                print(f"  [Hunyuan3D] Error: API returned success but output file not found: {glb_path}")
+                print(f"  [Hunyuan3D] Error: API returned success but no mesh file found in: {result}")
                 return None
                 
         except Exception as e:

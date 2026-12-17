@@ -9,3 +9,5 @@ requests
 pyproj
 fastapi
 uvicorn
+
+scipy

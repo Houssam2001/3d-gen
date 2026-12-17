@@ -16,7 +16,7 @@ class AIPanoramaGenerationModel:
         "Avoid map labels, flat roof blobs, warped satellite texture, aerial viewpoint, duplicated windows, floating buildings, distorted people, and abstract painterly style."
     )
 
-    def run(self, *, input_image, tile_mosaic_path, downloaded_tiles=None, scraped_images=None, scraped_images_analysis=None, output_dir, use_pix2pix=False, pix2pix_repo=None, gemini_api_key=None, hf_token=None, lat=None, lon=None, area_width_m=None, area_height_m=None, point_grid_rows=5, point_grid_cols=7, max_point_panoramas=64, panorama_style_reference=None, require_ai_panoramas=False, use_local_sd=None, local_sd_model="stabilityai/sd-turbo"):
+    def run(self, *, input_image, tile_mosaic_path, downloaded_tiles=None, scraped_images=None, scraped_images_analysis=None, output_dir, use_pix2pix=False, pix2pix_repo=None, gemini_api_key=None, hf_token=None, lat=None, lon=None, area_width_m=None, area_height_m=None, point_grid_rows=5, point_grid_cols=7, max_point_panoramas=64, panorama_style_reference=None, require_ai_panoramas=False, use_local_sd=None, local_sd_model="stabilityai/sd-turbo", generate_points=True):
         out=ensure_dir(output_dir); stitched=out/'panorama_stitched.png'; enhanced=out/'panorama_enhanced.png'
         
         mosaic_file = tile_mosaic_path
@@ -153,8 +153,8 @@ class AIPanoramaGenerationModel:
             require_ai_panoramas=require_ai_panoramas,
             use_local_sd=use_local_sd,
             local_sd_model=local_sd_model
-        )
-        return {'panorama_stitched':str(stitched),'panorama_enhanced':str(enhanced),'panorama_with_points':str(points_map_path) if points_map_path.exists() else None,'point_panoramas':point_panoramas,'prompt':str(prompt),'method':'tile_mosaic_plus_ai_enhancement' if mosaic_file else 'input_image_plus_ai_enhancement','downloaded_tiles':downloaded_tiles,'scraped_images':scraped_images,'scraped_images_analysis':scraped_images_analysis}
+        ) if generate_points else []
+        return {'panorama_stitched':str(stitched),'panorama_enhanced':str(enhanced),'panorama_with_points':str(points_map_path) if points_map_path.exists() else None,'point_panoramas':point_panoramas,'prompt':str(prompt),'method':'pix2pix_adapter' if ai_path else 'local_image_filters','downloaded_tiles':downloaded_tiles,'scraped_images':scraped_images,'scraped_images_analysis':scraped_images_analysis}
 
     def build_satellite_survey_points(self, *, input_image, lat=None, lon=None, area_width_m=None, area_height_m=None, rows=5, cols=7):
         import math
@@ -193,6 +193,8 @@ class AIPanoramaGenerationModel:
 
     def merge_reference_and_survey_points(self, *, scraped_images_analysis, survey_points, max_points=64):
         merged = []
+        if max_points <= 0:
+            return merged
         seen = []
 
         def far_enough(item, min_dist=72.0):
@@ -317,7 +319,7 @@ class AIPanoramaGenerationModel:
             f"{self.ESTATE_360_STYLE} "
             f"{'A style reference image is attached; match its ground-level estate composition, realism, and detail density while preserving this point geometry. ' if has_style_reference else ''}"
             "The output must look like a plausible real ground photo from this point, not a diagram. "
-            "Make it suitable as direct visual evidence for generating a detailed GLB: facades, roof edges, wall/fence thickness, terrain slope, vegetation height, and path/lawn boundaries should be readable."
+            "This is a synthetic visual hypothesis, not observed evidence. Show plausible facades, roof edges, wall/fence thickness, terrain slope, vegetation height, and path/lawn boundaries should be readable."
         )
 
     def make_style_guided_fallback_360(self, *, style_reference_path, warped_pil_enhanced, reference_image_path=None, item=None, idx=1):
@@ -475,8 +477,11 @@ class AIPanoramaGenerationModel:
             print("No scraped images available for point panoramas.")
             return []
             
-        base_img = Image.open(input_image)
-        base_w, base_h = base_img.size
+        with Image.open(input_image) as base_img:
+            base_w, base_h = base_img.size
+        cv_base = cv2.imread(str(input_image))
+        if cv_base is None:
+            raise ValueError(f'Cannot read input image: {input_image}')
         
         point_panoramas = []
         
@@ -509,12 +514,6 @@ class AIPanoramaGenerationModel:
             src_x2 = min(base_w, px + half_c)
             src_y2 = min(base_h, py + half_c)
             
-            cv_base = cv2.imread(str(input_image))
-            if cv_base is None:
-                print(f"Could not read base image {input_image} with cv2")
-                idx += 1
-                continue
-                
             crop_cv = cv_base[src_y1:src_y2, src_x1:src_x2]
             
             # Add padding if crop size is not 400x400
@@ -563,17 +562,8 @@ class AIPanoramaGenerationModel:
                 "api_status": "not_attempted"
             }
             
-            existing_is_ai = False
-            if panorama_360_path.exists() and panorama_meta_path.exists():
-                try:
-                    existing_meta = json.loads(panorama_meta_path.read_text())
-                    existing_is_ai = existing_meta.get("provider") in {"gemini", "huggingface", "local_diffusers"} and existing_meta.get("api_status") == "success"
-                    generation_metadata = existing_meta
-                except Exception:
-                    existing_is_ai = False
             style_ref = panorama_style_reference if panorama_style_reference and Path(panorama_style_reference).exists() else None
-            force_style_regen = bool(style_ref and not existing_is_ai)
-            
+
             use_local_sd_resolved = False
             if use_local_sd is not False:
                 try:
@@ -583,11 +573,7 @@ class AIPanoramaGenerationModel:
                 except ImportError:
                     use_local_sd_resolved = False
 
-            if panorama_360_path.exists() and (existing_is_ai or (not gemini_api_key and not force_style_regen and not use_local_sd_resolved)):
-                print(f"Preserving existing AI 360-degree panorama at {panorama_360_path}")
-                generated_via_api = True
-            
-            elif gemini_api_key:
+            if gemini_api_key:
                 try:
                     print(f"Calling Google Gemini API to generate real AI 360-degree panorama for point {idx}...")
                     ai_prompt = self.build_point_ai_prompt(
@@ -734,8 +720,15 @@ class AIPanoramaGenerationModel:
                         "reason": str(blend_err),
                         "attempted_ai_generation": generation_metadata
                     }
+            generation_metadata.update({
+                "point_index": idx, "pixel_x": px, "pixel_y": py, "lat": lat, "lon": lon,
+                "object_id": item.get("object_id"),
+                "evidence_type": "synthetic_visualization",
+                "is_observed_streetview": False,
+                "geometry_is_validated": False
+            })
             panorama_meta_path.write_text(json.dumps(generation_metadata, indent=2), encoding="utf-8")
-            
+
             # Now build the premium PIP composite image (canvas size 800 x 1024)
             canvas = Image.new('RGB', (1024, 800), color=(18, 18, 20)) # Dark charcoal background
             

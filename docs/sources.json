@@ -1,0 +1,242 @@
+[
+  {
+    "id": "R01",
+    "author": "Gemini Team",
+    "year": "2023",
+    "title": "Gemini A Family of Highly Capable Multimodal Models",
+    "url": "https://arxiv.org/abs/2312.11805",
+    "provenance": "existing_readme",
+    "role": "Optional Gemini adapter background; not used in this review",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R02",
+    "author": "Gemini Team",
+    "year": "2024",
+    "title": "Gemini 1.5 Unlocking multimodal understanding across millions of tokens of context",
+    "url": "https://arxiv.org/abs/2403.05530",
+    "provenance": "existing_readme",
+    "role": "Background only; current adapter names later API models",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R03",
+    "author": "Zhao Z et al",
+    "year": "2025",
+    "title": "Hunyuan3D 2.0 Scaling Diffusion Models for High Resolution Textured 3D Assets Generation",
+    "url": "https://arxiv.org/abs/2501.12202",
+    "provenance": "existing_readme_corrected",
+    "role": "Corrects unrelated arXiv 2410.15858; optional Hunyuan adapter untested",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R04",
+    "author": "Yang X et al",
+    "year": "2024",
+    "title": "Hunyuan3D 1.0 A Unified Framework for Text to 3D and Image to 3D Generation",
+    "url": "https://arxiv.org/abs/2411.02293",
+    "provenance": "existing_readme",
+    "role": "Background; not a tested model",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R05",
+    "author": "Tencent Hunyuan",
+    "year": "2026",
+    "title": "HY World 2.0 A Multi Modal World Model for Reconstructing Generating and Simulating 3D Worlds",
+    "url": "https://huggingface.co/tencent/HY-World-2.0",
+    "provenance": "existing_readme",
+    "role": "Model card exists; changing a model ID does not establish API compatibility",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R06",
+    "author": "Sauer A Lorenz D Blattmann A and Rombach R",
+    "year": "2023",
+    "title": "Adversarial Diffusion Distillation",
+    "url": "https://arxiv.org/abs/2311.17042",
+    "provenance": "existing_readme_corrected",
+    "role": "Corrects Distortion to Distillation; optional local diffusion untested",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R07",
+    "author": "Rombach R Blattmann A Lorenz D Esser P and Ommer B",
+    "year": "2022",
+    "title": "High Resolution Image Synthesis with Latent Diffusion Models",
+    "url": "https://arxiv.org/abs/2112.10752",
+    "provenance": "existing_readme",
+    "role": "CVPR paper; optional diffusion background",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R08",
+    "author": "Isola P Zhu J Y Zhou T and Efros A A",
+    "year": "2017",
+    "title": "Image to Image Translation with Conditional Adversarial Networks",
+    "url": "https://arxiv.org/abs/1611.07004",
+    "provenance": "existing_readme",
+    "role": "CVPR paper; pix2pix adapter untested",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R09",
+    "author": "Bochkovskii A et al",
+    "year": "2024",
+    "title": "Depth Pro Sharp Monocular Metric Depth in Less Than a Second",
+    "url": "https://arxiv.org/abs/2410.02073",
+    "provenance": "existing_readme_corrected",
+    "role": "Corrected title; no verified Depth Pro inference in this workflow",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R10",
+    "author": "Ranftl R Lasinger K Hafner D Schindler K and Koltun V",
+    "year": "2019",
+    "title": "Towards Robust Monocular Depth Estimation Mixing Datasets for Zero shot Cross dataset Transfer",
+    "url": "https://arxiv.org/abs/1907.01341",
+    "provenance": "existing_readme_corrected",
+    "role": "Corrects unrelated arXiv 1907.01300; preprint year used",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R11",
+    "author": "Ranftl R Bochkovskiy A and Koltun V",
+    "year": "2021",
+    "title": "Vision Transformers for Dense Prediction",
+    "url": "https://arxiv.org/abs/2103.13413",
+    "provenance": "existing_readme",
+    "role": "ICCV paper; not executed",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R12",
+    "author": "Kirillov A et al",
+    "year": "2023",
+    "title": "Segment Anything",
+    "url": "https://arxiv.org/abs/2304.02643",
+    "provenance": "existing_readme",
+    "role": "Optional dependency only; no SAM checkpoint loaded in reviewed runs",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R13",
+    "author": "Hua T Jiang L Chen Y C and Zhao W",
+    "year": "2025",
+    "title": "Sat2City 3D City Generation from A Single Satellite Image with Cascaded Latent Diffusion",
+    "url": "https://arxiv.org/abs/2507.04403",
+    "provenance": "existing_readme",
+    "role": "Procedural height and roof approximations only; not the trained paper model",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R14",
+    "author": "Hu Z Liu X Wan Y Zheng Z Huang X Gao Z and Zhang Y",
+    "year": "2026",
+    "title": "Three Dimensional Reconstruction From a Single Satellite Image via Iterative RGB D Completion",
+    "url": "https://doi.org/10.1109/JSTARS.2026.3687046",
+    "provenance": "existing_readme",
+    "role": "JSTARS 19 14820 to 14833; publisher access was blocked; author manuscript and institutional listing corroborated identity. Local rotations are not RGB D completion",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R15",
+    "author": "aliaksandr960",
+    "year": "n.d.",
+    "title": "monodepth satellite toolbox",
+    "url": "https://github.com/aliaksandr960/monodepth-satellite-toolbox",
+    "provenance": "existing_readme",
+    "role": "Explicit source repository; adapter compatibility untested",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R16",
+    "author": "hrithickcodes",
+    "year": "n.d.",
+    "title": "pix2pix repository",
+    "url": "https://github.com/hrithickcodes/pix2pix",
+    "provenance": "existing_readme",
+    "role": "Explicit source repository; adapter compatibility untested",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R17",
+    "author": "Esri",
+    "year": "n.d.",
+    "title": "World Imagery service metadata",
+    "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer?f=pjson",
+    "provenance": "existing_code",
+    "role": "Tile provider. Included example image provider and acquisition date are not established",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R18",
+    "author": "OpenStreetMap contributors",
+    "year": "n.d.",
+    "title": "Copyright and License",
+    "url": "https://www.openstreetmap.org/copyright",
+    "provenance": "existing_code",
+    "role": "OSM data attribution and licence reference",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R19",
+    "author": "Open Elevation contributors",
+    "year": "n.d.",
+    "title": "Open Elevation API documentation",
+    "url": "https://github.com/Jorl17/open-elevation/blob/master/docs/api.md",
+    "provenance": "existing_code",
+    "role": "Elevation lookup; coarse terrain support, not building-height truth",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R20",
+    "author": "Google",
+    "year": "n.d.",
+    "title": "Street View Image Metadata",
+    "url": "https://developers.google.com/maps/documentation/streetview/metadata",
+    "provenance": "added_review",
+    "role": "Point-specific coverage status; documentation Example 2 supplies a missing-panorama coordinate",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R21",
+    "author": "Google",
+    "year": "n.d.",
+    "title": "Streetview request and response",
+    "url": "https://developers.google.com/maps/documentation/streetview/request-streetview",
+    "provenance": "added_review",
+    "role": "Radius and source controls; nearby panoramas do not prove facade visibility",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R22",
+    "author": "Biljecki F and Ito K",
+    "year": "2021",
+    "title": "Street view imagery in urban analytics and GIS A review",
+    "url": "https://ual.sg/publication/2021-land-svi-review/2021-land-svi-review.pdf",
+    "provenance": "added_review",
+    "role": "Landscape and Urban Planning 215 104217; historical China and Morocco gaps and alternative services",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R23",
+    "author": "Fan Z Feng C C and Biljecki F",
+    "year": "2024",
+    "title": "Coverage and bias of street view imagery in mapping the urban environment",
+    "url": "https://arxiv.org/abs/2409.15386",
+    "provenance": "added_review",
+    "role": "Preprint revised 2025; Singapore building and facade visibility evidence",
+    "accessed": "2026-11-05"
+  },
+  {
+    "id": "R24",
+    "author": "Google",
+    "year": "n.d.",
+    "title": "How Street View works and where we will collect images next",
+    "url": "https://www.google.com/streetview/how-it-works/",
+    "provenance": "added_review",
+    "role": "Coverage evolves and imagery can be Google captured or contributed",
+    "accessed": "2026-11-05"
+  }
+]

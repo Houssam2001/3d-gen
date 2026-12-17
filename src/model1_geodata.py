@@ -18,33 +18,44 @@ class GeoContext:
     elevation_data: dict[str, Any] = None
     scraped_images: list[str] = None
     scraped_images_analysis: list[dict[str, Any]] = None
+    imagery_metadata: dict[str, Any] = None
+    source_status: dict[str, Any] = None
     def to_dict(self): return asdict(self)
 
 class GeospatialDataCollectionModel:
     ESRI_TEMPLATE='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-    def run(self, *, image_path=None, lat, lon, area_width_m, area_height_m, download_tiles=True, tile_grid=3, zoom=18, tile_provider_url=None, cache_dir='cache/tiles', use_osm=True, scrape_images=True, scrape_cache_dir='cache/scraped_images', max_scrape_images=24):
+    def run(self, *, image_path=None, lat, lon, area_width_m, area_height_m, download_tiles=True, tile_grid=3, zoom=18, tile_provider_url=None, cache_dir='cache/tiles', use_osm=True, scrape_images=True, scrape_cache_dir='cache/scraped_images', max_scrape_images=24, collect_elevation=True, output_dir="outputs"):
+        from geographic_imagery import collect_imagery, geographic_bounds
+        from osm_context import fetch_context
+        from terrain_data import fetch_terrain
+        from concurrent.futures import ThreadPoolExecutor
+        from utils import save_json
+        bounds = geographic_bounds(lat, lon, area_width_m, area_height_m)
         downloaded=[]; mosaic=None
-        if download_tiles:
-            downloaded,mosaic=self.download_tile_grid(lat=lat, lon=lon, zoom=zoom, grid=tile_grid, provider_url=tile_provider_url or self.ESRI_TEMPLATE, cache_dir=cache_dir)
-            
+        imagery_metadata={'status':'supplied_image','bounds_wgs84_unwrapped':list(bounds),
+                          'pixel_alignment':'user_declared_north_up_extent','imagery_capture_date':None}
         if not image_path:
-            if mosaic and Path(mosaic).exists():
-                image_path = mosaic
-            else:
-                placeholder = Path('outputs') / 'placeholder_satellite.png'
-                ensure_dir(placeholder.parent)
-                placeholder_img = Image.new('RGB', (1024, 1024), color=(60, 90, 60))
-                placeholder_img.save(placeholder)
-                image_path = str(placeholder)
-                
-        img=Image.open(image_path); w,h=img.size
-        osm_buildings=[]
-        osm_roads=[]
-        osm_water=[]
-        if use_osm:
-            osm_buildings, osm_roads, osm_water = self.fetch_osm_data(lat=lat, lon=lon, area_width_m=area_width_m, area_height_m=area_height_m)
-        elevation_data = self.fetch_elevation_data(lat=lat, lon=lon, area_width_m=area_width_m, area_height_m=area_height_m)
-        
+            if not download_tiles:
+                raise ValueError('No input image or satellite download enabled. Supply --image or enable satellite downloads.')
+            downloaded,mosaic,imagery_metadata=collect_imagery(
+                lat=lat,lon=lon,width_m=area_width_m,height_m=area_height_m,zoom=zoom,
+                output_dir=output_dir,cache_dir=cache_dir,provider_url=tile_provider_url)
+            image_path=mosaic
+        with Image.open(image_path) as img: w,h=img.size
+        osm_buildings=[];osm_roads=[];osm_water=[];elevation_data=None
+        source_status={'imagery':imagery_metadata,'osm':{'status':'disabled'},'terrain':{'status':'disabled'}}
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            osm_future=pool.submit(fetch_context,lat,lon,area_width_m,area_height_m,Path(cache_dir).parent/'osm') if use_osm else None
+            terrain_future=pool.submit(fetch_terrain,lat,lon,area_width_m,area_height_m) if collect_elevation else None
+            if osm_future:
+                osm_buildings,osm_roads,osm_water,source_status['osm']=osm_future.result()
+            if terrain_future:
+                elevation_data=terrain_future.result()
+                source_status['terrain']={'status':'available' if elevation_data else 'unavailable',
+                    'source':elevation_data.get('source') if elevation_data else None,
+                    'warning':None if elevation_data else 'Terrain data unavailable; a flat ground plane is used.'}
+        save_json(Path(output_dir)/'geographic_sources.json',{'imagery':imagery_metadata,
+            'osm_buildings':osm_buildings,'osm_roads':osm_roads,'osm_water':osm_water,'elevation':elevation_data,'status':source_status})
         scraped_images = []
         scraped_images_analysis = []
         if scrape_images:
@@ -64,6 +75,8 @@ class GeospatialDataCollectionModel:
                         
                         img_lat = item["lat"]
                         img_lon = item["lon"]
+                        analysis.update({key: value for key, value in item.items() if key != "path"})
+                        analysis["image_path"] = img_path
                         analysis["lat"] = img_lat
                         analysis["lon"] = img_lon
                         
@@ -89,7 +102,7 @@ class GeospatialDataCollectionModel:
             else:
                 print("Could not resolve location name for image scraping.")
                 
-        return GeoContext(lat, lon, area_width_m, area_height_m, w, h, area_width_m/max(w,1), area_height_m/max(h,1), osm_buildings, downloaded, mosaic, osm_roads, osm_water, elevation_data, scraped_images, scraped_images_analysis)
+        return GeoContext(lat, lon, area_width_m, area_height_m, w, h, area_width_m/max(w,1), area_height_m/max(h,1), osm_buildings, downloaded, mosaic, osm_roads, osm_water, elevation_data, scraped_images, scraped_images_analysis, imagery_metadata, source_status)
 
     def get_place_name(self, lat, lon):
         query = f"""
@@ -161,7 +174,7 @@ class GeospatialDataCollectionModel:
                 "action": "query",
                 "prop": "coordinates|imageinfo",
                 "titles": title,
-                "iiprop": "url|mime|size",
+                "iiprop": "url|mime|size|extmetadata",
                 "format": "json"
             }
             try:
@@ -207,7 +220,11 @@ class GeospatialDataCollectionModel:
                                 "lat": img_lat,
                                 "lon": img_lon,
                                 "source": source_label,
-                                "title": title
+                                "title": title,
+                                "source_url": info.get("descriptionurl"),
+                                "download_url": img_url,
+                                "licence_metadata": info.get("extmetadata", {}),
+                                "retrieved_at_utc": __import__('datetime').datetime.now(__import__('datetime').timezone.utc).isoformat()
                             })
                             return True
                     except Exception as dl_err:

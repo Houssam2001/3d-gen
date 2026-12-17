@@ -1,0 +1,21 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const fs=require('fs');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
+ const page=await browser.newPage({viewport:{width:2100,height:1150}});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const url='http://127.0.0.1:8010/static/scene-review.html?run=20261109_ditchley_structure&before=20261109_ditchley_real_trees&view=top';
+ await page.goto(url,{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>window.reviewReady,{},{timeout:120000});
+ await page.locator('#satellite').evaluate(img=>img.decode());
+ const cameras=await page.evaluate(()=>window.reviewViews.map(v=>({orthographic:v.camera.isOrthographicCamera,north_up:v.camera.up.z===-1,position:v.camera.position.toArray()})));
+ if(!cameras.every(v=>v.orthographic&&v.north_up))throw Error('Top-down cameras are not aligned');
+ await page.evaluate(()=>{const v=window.reviewViews[1];v.camera.zoom=1.2;v.camera.updateProjectionMatrix();v.controls.dispatchEvent({type:'change'})});if(!await page.evaluate(()=>window.reviewViews.every(v=>v.camera.zoom===1.2)))throw Error('Top-down zoom did not synchronize');await page.evaluate(()=>{const v=window.reviewViews[1];v.camera.zoom=1;v.camera.updateProjectionMatrix();v.controls.dispatchEvent({type:'change'})});await page.waitForTimeout(1000);
+ await page.locator('.grid').screenshot({path:'outputs/building_structure_upgrade/ditchley_top_down.png'});
+ if(errors.length)throw Error(JSON.stringify(errors));
+ await page.locator('#three-view').click();
+ await page.waitForFunction(()=>window.reviewReady,{},{timeout:120000});
+ if(!await page.evaluate(()=>window.reviewViews.every(v=>v.camera.isPerspectiveCamera)))throw Error('3D view did not restore');
+ fs.writeFileSync('outputs/building_structure_upgrade/top_down_validation.json',JSON.stringify({status:'passed',url,cameras,three_view_restored:true,errors},null,2));
+ console.log('North-up orthographic comparison and 3D link passed.');await browser.close();
+})();

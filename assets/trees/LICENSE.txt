@@ -1,0 +1,10 @@
+Tree models by Quaternius — Stylized Nature MegaKit
+Released by the creator under CC0 1.0 Universal (public domain dedication).
+https://creativecommons.org/publicdomain/zero/1.0/
+https://quaternius.com/packs/stylizednaturemegakit.html
+Individual model source URLs and SHA-256 hashes are in manifest.json.
+
+Tree Small 02 by Rico Cilliers / Poly Haven, CC0 1.0.
+https://polyhaven.com/a/tree_small_02
+https://polyhaven.com/license
+The included web LOD is an adapted version with simplified branches/trunk and retopologized whole-leaf foliage with preserved area, source UVs and alpha masks. Original texture maps retained.

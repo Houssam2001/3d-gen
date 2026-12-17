@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "url": "http://127.0.0.1:8010/static/scene-review.html?run=20261110_ditchley_roof_geometry&before=20261109_ditchley_overhead&geometry=1",
+  "errors": [],
+  "above": {
+    "synchronized": true,
+    "geometry_only_verified": true,
+    "texture_restore_verified": true
+  },
+  "angle": {
+    "synchronized": true,
+    "geometry_only_verified": true,
+    "texture_restore_verified": true
+  },
+  "run": "20261110_ditchley_roof_geometry",
+  "tree_assets": 541,
+  "buildings": 5,
+  "display_height_max": 18,
+  "views": 2
+}

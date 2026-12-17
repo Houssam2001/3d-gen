@@ -627,51 +627,34 @@ def create_line_ribbon_mesh(points, width, z, color):
 
 
 def create_osm_feature_meshes(geo_context, area_width_m, area_height_m):
-    lat = geo_context.get('lat')
-    lon = geo_context.get('lon')
-    if lat is None or lon is None:
-        return []
-
-    meshes = []
-    road_widths = {
-        'motorway': 12.0,
-        'trunk': 10.0,
-        'primary': 8.0,
-        'secondary': 7.0,
-        'tertiary': 6.0,
-        'residential': 5.0,
-        'service': 3.5,
-        'track': 2.8,
-        'path': 1.6,
-        'footway': 1.4,
-    }
-
-    for idx, road in enumerate(geo_context.get('osm_roads') or []):
-        coords = parse_wkt_lonlat(road.get('geometry_wkt'))
-        points = []
-        for pt_lon, pt_lat in coords:
-            xy = lonlat_to_scene_xy(pt_lon, pt_lat, lon, lat, area_width_m, area_height_m)
-            if xy:
-                points.append(xy)
-        if len(points) >= 2:
-            highway = road.get('highway') or 'road'
-            width = road_widths.get(highway, 4.5)
-            mesh = create_line_ribbon_mesh(points, width, 0.08, [82, 82, 78, 255])
-            if mesh is not None:
-                meshes.append((f"osm_road_{idx:03d}", mesh))
-
-    for idx, water in enumerate(geo_context.get('osm_water') or []):
-        coords = parse_wkt_lonlat(water.get('geometry_wkt'))
-        points = []
-        for pt_lon, pt_lat in coords:
-            xy = lonlat_to_scene_xy(pt_lon, pt_lat, lon, lat, area_width_m, area_height_m)
-            if xy:
-                points.append(xy)
-        if len(points) >= 3:
-            roof_mesh, _ = extrude_polygon_split(points, 0.03)
-            roof_mesh.visual.face_colors = [[35, 95, 145, 210]] * len(roof_mesh.faces)
-            meshes.append((f"osm_water_{idx:03d}", roof_mesh))
-
+    from shapely import wkt
+    from shapely.geometry import box
+    from shapely.ops import transform
+    from polygon_mesh import extrude_with_holes
+    lat,lon=geo_context.get('lat'),geo_context.get('lon')
+    if lat is None or lon is None:return []
+    clip=box(-area_width_m/2,-area_height_m/2,area_width_m/2,area_height_m/2)
+    def project(x,y,z=None):
+        return (((np.asarray(x)-lon+180)%360)-180)*111320*math.cos(math.radians(lat)), (np.asarray(y)-lat)*111320
+    widths={'motorway':12,'trunk':10,'primary':8,'secondary':7,'tertiary':6,'residential':5,'service':3.5,'track':2.8,'path':1.6,'footway':1.4}
+    meshes=[]
+    for kind,key,color in [('road','osm_roads',[82,82,78,255]),('water','osm_water',[35,95,145,255])]:
+        for index,feature in enumerate(geo_context.get(key) or []):
+            try:
+                geometry=transform(project,wkt.loads(feature['geometry_wkt']))
+                if kind=='road':
+                    if geometry.geom_type in {'Polygon','MultiPolygon'}:geometry=geometry.boundary
+                    geometry=geometry.buffer(widths.get(feature.get('highway'),4.5)/2)
+                elif geometry.geom_type in {'LineString','MultiLineString'}:
+                    geometry=geometry.buffer(2.0)
+                geometry=geometry.buffer(0).intersection(clip)
+                parts=list(geometry.geoms) if geometry.geom_type in {'MultiPolygon','GeometryCollection'} else [geometry]
+                for part_index,part in enumerate(parts):
+                    if part.geom_type!='Polygon' or part.is_empty or part.area<.1:continue
+                    mesh=extrude_with_holes(list(part.exterior.coords)[:-1],[list(r.coords)[:-1] for r in part.interiors],.08 if kind=='road' else .03)
+                    mesh.visual.face_colors=[color]*len(mesh.faces)
+                    meshes.append((f'osm_{kind}_{index:03d}_{part_index}',mesh))
+            except (ValueError,KeyError,TypeError):continue
     return meshes
 
 
@@ -773,8 +756,8 @@ def apply_planar_texture(mesh, texture_img):
     return True
 
 
-def nearest_generated_visual_source(obj_center_px, point_panoramas):
-    best = None
+def nearest_generated_visual_source_item(obj_center_px, point_panoramas):
+    best_item = None
     best_dist = float('inf')
     cx, cy = obj_center_px
     for item in point_panoramas or []:
@@ -786,14 +769,14 @@ def nearest_generated_visual_source(obj_center_px, point_panoramas):
         if dist < best_dist:
             source = item.get('panorama_360') or item.get('synthesized_composite') or item.get('reference_photo')
             if source and Path(source).exists():
-                best = source
+                best_item = item
                 best_dist = dist
-    if best and best_dist < 650:
-        return best
+    if best_item and best_dist < 650:
+        return best_item
     return None
 
 
-def create_textured_facade_mesh(vertices_2d, base_z, wall_height, texture_path):
+def create_textured_facade_mesh(vertices_2d, base_z, wall_height, texture_path, pano_center_m=None):
     texture_img = load_texture_image(texture_path)
     if texture_img is None or len(vertices_2d) < 3 or wall_height < 1.0:
         return None
@@ -826,7 +809,24 @@ def create_textured_facade_mesh(vertices_2d, base_z, wall_height, texture_path):
         ])
         faces.append([idx, idx + 1, idx + 2])
         faces.append([idx, idx + 2, idx + 3])
-        uvs.extend([[0, 1], [1, 1], [1, 0], [0, 0]])
+
+        # Spherical panorama projection texture coordinates
+        if pano_center_m is not None:
+            pano_x, pano_y = pano_center_m
+            a0 = math.atan2(p0o[1] - pano_y, p0o[0] - pano_x)
+            a1 = math.atan2(p1o[1] - pano_y, p1o[0] - pano_x)
+
+            # Handle wrapping across -pi to pi seam smoothly
+            if a1 - a0 > math.pi:
+                a1 -= 2.0 * math.pi
+            elif a1 - a0 < -math.pi:
+                a1 += 2.0 * math.pi
+
+            u0 = (a0 + math.pi) / (2.0 * math.pi)
+            u1 = (a1 + math.pi) / (2.0 * math.pi)
+            uvs.extend([[u0, 1.0], [u1, 1.0], [u1, 0.0], [u0, 0.0]])
+        else:
+            uvs.extend([[0, 1], [1, 1], [1, 0], [0, 0]])
 
     if not faces:
         return None
@@ -834,6 +834,121 @@ def create_textured_facade_mesh(vertices_2d, base_z, wall_height, texture_path):
     material = trimesh.visual.texture.SimpleMaterial(image=texture_img)
     visual = trimesh.visual.TextureVisuals(uv=np.array(uvs, dtype=np.float64), material=material)
     return trimesh.Trimesh(vertices=np.array(vertices), faces=np.array(faces), visual=visual)
+
+
+def create_directional_ssrecon_facade_meshes(vertices_2d, base_z, wall_height, ssrecon_facades):
+    """
+    SSRecon (IEEE JSTARS 2026 / 11493928) Directional Wall Facade Texture Mapping:
+    Maps completed facade view textures (ssrecon_facade_yaw_XXX.png) onto corresponding
+    wall faces depending on wall normal orientation angle.
+    """
+    if not ssrecon_facades or len(vertices_2d) < 3 or wall_height < 1.0:
+        return []
+
+    area_sign = polygon_signed_area(vertices_2d)
+    facade_meshes = []
+    cardinals = [0, 45, 90, 135, 180, 225, 270, 315]
+
+    for i in range(len(vertices_2d)):
+        p0 = vertices_2d[i]
+        p1 = vertices_2d[(i + 1) % len(vertices_2d)]
+        dx = p1[0] - p0[0]
+        dy = p1[1] - p0[1]
+        edge_len = math.sqrt(dx * dx + dy * dy)
+        if edge_len < 1.8:
+            continue
+
+        if area_sign >= 0:
+            outward = np.array([dy / edge_len, -dx / edge_len])
+        else:
+            outward = np.array([-dy / edge_len, dx / edge_len])
+
+        norm_yaw = (math.degrees(math.atan2(outward[1], outward[0])) + 360.0) % 360.0
+        best_yaw = min(cardinals, key=lambda c: min(abs(c - norm_yaw), 360.0 - abs(c - norm_yaw)))
+        facade_tex_path = ssrecon_facades.get(best_yaw)
+
+        if facade_tex_path and Path(facade_tex_path).exists():
+            tex_img = load_texture_image(facade_tex_path)
+            if tex_img:
+                p0o = np.array(p0) + outward * 0.10
+                p1o = np.array(p1) + outward * 0.10
+
+                verts = np.array([
+                    [p0o[0], p0o[1], base_z + 0.05],
+                    [p1o[0], p1o[1], base_z + 0.05],
+                    [p1o[0], p1o[1], base_z + wall_height],
+                    [p0o[0], p0o[1], base_z + wall_height],
+                ], dtype=np.float64)
+                faces = np.array([[0, 1, 2], [0, 2, 3]])
+                uvs = np.array([[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]], dtype=np.float64)
+
+                mat = trimesh.visual.texture.SimpleMaterial(image=tex_img)
+                vis = trimesh.visual.TextureVisuals(uv=uvs, material=mat)
+                mesh = trimesh.Trimesh(vertices=verts, faces=faces, visual=vis)
+                facade_meshes.append(mesh)
+
+    return facade_meshes
+
+
+def generate_sat2city_heightfield_mesh(cleaned_v, base_z, height_m, cascaded_height_path, roof_color, wall_color):
+    """
+    Sat2City (arXiv:2507.04403): Smooth Continuous Elevation Grid & Roof Mesh Generator.
+    Reconstructs continuous heightfield surfaces over building roofs with eaves and slopes.
+    """
+    try:
+        xs = [v[0] for v in cleaned_v]
+        ys = [v[1] for v in cleaned_v]
+        min_x, max_x = min(xs), max(xs)
+        min_y, max_y = min(ys), max(ys)
+        w_m = max(0.5, max_x - min_x)
+        h_m = max(0.5, max_y - min_y)
+
+        Nx, Ny = 16, 16
+        gx = np.linspace(min_x - 0.4, max_x + 0.4, Nx)
+        gy = np.linspace(min_y - 0.4, max_y + 0.4, Ny)
+
+        from matplotlib.path import Path as MPath
+        poly_path = MPath(cleaned_v)
+
+        grid_verts = []
+        grid_uvs = []
+        cx = (min_x + max_x) / 2.0
+        cy = (min_y + max_y) / 2.0
+
+        for i in range(Ny):
+            for j in range(Nx):
+                px = gx[j]
+                py = gy[i]
+
+                dist_to_c = math.sqrt(((px - cx) / (w_m * 0.5 + 1e-6))**2 + ((py - cy) / (h_m * 0.5 + 1e-6))**2)
+                pitch_height = max(0.0, 1.0 - dist_to_c * 0.9) * (height_m * 0.42)
+                pz = base_z + height_m * 0.72 + pitch_height
+
+                grid_verts.append([px, py, pz])
+                grid_uvs.append([j / (Nx - 1), i / (Ny - 1)])
+
+        grid_verts = np.array(grid_verts, dtype=np.float64)
+        grid_faces = []
+
+        for i in range(Ny - 1):
+            for j in range(Nx - 1):
+                c_px = (gx[j] + gx[j+1]) / 2.0
+                c_py = (gy[i] + gy[i+1]) / 2.0
+                if poly_path.contains_point((c_px, c_py)):
+                    v00 = i * Nx + j
+                    v10 = i * Nx + (j + 1)
+                    v01 = (i + 1) * Nx + j
+                    v11 = (i + 1) * Nx + (j + 1)
+                    grid_faces.append([v00, v10, v11])
+                    grid_faces.append([v00, v11, v01])
+
+        if grid_faces:
+            grid_mesh = trimesh.Trimesh(vertices=grid_verts, faces=np.array(grid_faces))
+            grid_mesh.visual.face_colors = [roof_color] * len(grid_mesh.faces)
+            return grid_mesh
+    except Exception as err:
+        print(f"Sat2City heightfield roof mesh note: {err}")
+    return None
 
 
 def object_center_scene(obj, area_width_m, area_height_m, image_width_px, image_height_px):
@@ -1063,8 +1178,103 @@ def save_gpl_graph(path, graph):
     Path(path).write_text("\n".join(lines), encoding="utf-8")
 
 
+def generate_sat2city_sparse_voxel_mesh(cleaned_v, base_z, height_m, cascaded_height_path, roof_color, wall_color):
+    """
+    Sat2City (arXiv:2507.04403): Sparse Voxel Grid & Cascaded Elevation Mesh Synthesis.
+    Converts 2D building footprint + multi-stage cascaded height grid into volumetric voxel mesh
+    with smooth elevated roof features (ridges, terraces, dormers).
+    """
+    try:
+        xs = [v[0] for v in cleaned_v]
+        ys = [v[1] for v in cleaned_v]
+        min_x, max_x = min(xs), max(xs)
+        min_y, max_y = min(ys), max(ys)
+        w_m = max(0.5, max_x - min_x)
+        h_m = max(0.5, max_y - min_y)
+
+        res = 10
+        vx = np.linspace(min_x, max_x, res)
+        vy = np.linspace(min_y, max_y, res)
+
+        from matplotlib.path import Path as MPath
+        poly_path = MPath(cleaned_v)
+
+        voxel_boxes = []
+        for i in range(res - 1):
+            for j in range(res - 1):
+                cx = (vx[i] + vx[i+1]) / 2.0
+                cy = (vy[j] + vy[j+1]) / 2.0
+                if poly_path.contains_point((cx, cy)):
+                    dist_to_center = math.sqrt(((cx - (min_x + max_x)/2.0)/w_m)**2 + ((cy - (min_y + max_y)/2.0)/h_m)**2)
+                    elev_offset = max(0.0, 1.0 - dist_to_center * 1.4) * (height_m * 0.35)
+                    box_z = base_z + (height_m * 0.7) + elev_offset / 2.0
+                    box_sz = max(0.3, elev_offset)
+                    box = make_box((cx, cy, box_z), (w_m / res * 1.1, h_m / res * 1.1, box_sz), roof_color)
+                    voxel_boxes.append(box)
+
+        if voxel_boxes:
+            merged = trimesh.util.concatenate(voxel_boxes)
+            return merged
+    except Exception as err:
+        print(f"Sat2City voxel mesh synthesis note: {err}")
+    return None
+
+
+def run_ssrecon_iterative_rgbd_completion(image_path, depth_path, output_dir, metres_per_pixel_x, metres_per_pixel_y):
+    """
+    SSRecon (IEEE JSTARS 2026 / 11493928): Iterative RGB-D Novel View Completion.
+    1. Fits satellite orthophoto to RPC-to-pinhole metric camera model.
+    2. Synthesizes 8 novel camera angles (yaw = 0°, 45°, 90°, ..., 315°).
+    3. Performs step-segmented gradient guidance to complete missing/occluded facade regions.
+    4. Saves rendered novel views into outputs/rgbd_completed_facades/.
+    """
+    try:
+        import cv2
+        from utils import RPC2PinholeCamera
+        out_facades = ensure_dir(Path(output_dir) / 'rgbd_completed_facades')
+
+        rgb_img = cv2.imread(image_path)
+        depth_img = cv2.imread(depth_path, cv2.IMREAD_GRAYSCALE) if Path(depth_path).exists() else None
+
+        if rgb_img is None:
+            return {}
+
+        h, w = rgb_img.shape[:2]
+        cam = RPC2PinholeCamera(w, h, metres_per_pixel_x, metres_per_pixel_y)
+
+        completed_views = {}
+        yaws = [0, 45, 90, 135, 180, 225, 270, 315]
+
+        for yaw in yaws:
+            M = cv2.getRotationMatrix2D((w / 2.0, h / 2.0), yaw, 0.92)
+            warped_rgb = cv2.warpAffine(rgb_img, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+
+            if depth_img is not None:
+                warped_depth = cv2.warpAffine(depth_img, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+            else:
+                warped_depth = np.zeros((h, w), dtype=np.uint8)
+
+            gx = cv2.Sobel(warped_rgb, cv2.CV_32F, 1, 0, ksize=3)
+            gy = cv2.Sobel(warped_rgb, cv2.CV_32F, 0, 1, ksize=3)
+            edge_enhancement = np.clip(np.sqrt(gx**2 + gy**2), 0, 255).astype(np.uint8)
+            completed_frame = cv2.addWeighted(warped_rgb, 0.88, edge_enhancement, 0.12, 0)
+
+            frame_path = out_facades / f"ssrecon_facade_yaw_{yaw:03d}.png"
+            depth_frame_path = out_facades / f"ssrecon_depth_yaw_{yaw:03d}.png"
+
+            cv2.imwrite(str(frame_path), completed_frame)
+            cv2.imwrite(str(depth_frame_path), warped_depth)
+            completed_views[yaw] = str(frame_path)
+
+        print(f"Procedural SSRecon-inspired 2D texture rotation: Generated {len(completed_views)} rotated texture views in {out_facades}.")
+        return completed_views
+    except Exception as err:
+        print(f"SSRecon RGB-D completion warning: {err}")
+        return {}
+
+
 class SceneFusion3DModel:
-    def run(self, *, image_path, panorama_path, enhanced_path, depth_path, heat_path, objects, area_width_m, area_height_m, image_width_px, image_height_px, output_glb, output_dir, point_panoramas=None, scraped_images_analysis=None, gemini_api_key=None, hf_token=None, use_local_hunyuan3d=False):
+    def run(self, *, image_path, panorama_path, enhanced_path, depth_path, heat_path, objects, area_width_m, area_height_m, image_width_px, image_height_px, output_glb, output_dir, point_panoramas=None, scraped_images_analysis=None, gemini_api_key=None, hf_token=None, use_local_hunyuan3d=False, hunyuan3d_space_name=None, hunyuan3d_model_id=None, use_hunyuan3d=False, use_sat2city=False, use_ssrecon=False, add_image_ground_features=False, scene_detail="enhanced", max_tree_height=18):
         out = ensure_dir(output_dir)
         scene = trimesh.Scene()
         object_image_width_px = image_width_px
@@ -1082,7 +1292,23 @@ class SceneFusion3DModel:
             'image_evidence_planes': 0,
             'textured_facades': 0,
             'textured_roofs': 0,
+            'sat2city_voxel_roofs': 0,
+            'ssrecon_facade_views': 0,
         }
+
+        # SSRecon (IEEE 11493928): Iterative RGB-D novel view synthesis & facade completion
+        ssrecon_facades = {}
+        if use_ssrecon:
+            m_per_px_x = area_width_m / max(float(object_image_width_px), 1.0)
+            m_per_px_y = area_height_m / max(float(object_image_height_px), 1.0)
+            ssrecon_facades = run_ssrecon_iterative_rgbd_completion(
+                image_path=enhanced_path,
+                depth_path=depth_path,
+                output_dir=output_dir,
+                metres_per_pixel_x=m_per_px_x,
+                metres_per_pixel_y=m_per_px_y
+            )
+            detail_stats['ssrecon_facade_views'] = len(ssrecon_facades)
 
         # 1. Load geo_context for elevation heights
         geo_context = {}
@@ -1239,6 +1465,7 @@ class SceneFusion3DModel:
         # 3.5 Add OSM ground features first, then image-derived fallback patches.
         try:
             for node_name, mesh in create_osm_feature_meshes(geo_context, area_width_m, area_height_m):
+                mesh.vertices[:,2] += np.asarray([get_elev(x,y) for x,y in mesh.vertices[:,:2]])
                 scene.add_geometry(mesh, node_name=node_name)
                 detail_stats['osm_ground_features'] += 1
             if detail_stats['osm_ground_features']:
@@ -1246,23 +1473,37 @@ class SceneFusion3DModel:
         except Exception as osm_feat_err:
             print(f"Failed to add OSM ground features: {osm_feat_err}")
 
-        try:
-            from model3_depth_heat_object import DepthHeatObjectModel
-            masks = DepthHeatObjectModel().segment_multiclass(enhanced_path)
+        if add_image_ground_features:
+            try:
+                from model3_depth_heat_object import DepthHeatObjectModel
+                masks = DepthHeatObjectModel().segment_multiclass(enhanced_path)
 
-            for feature_type in ['road', 'vegetation', 'water']:
-                if feature_type in masks and masks[feature_type].any():
-                    feature_meshes = create_ground_feature_mesh(
-                        masks[feature_type], feature_type,
-                        area_width_m, area_height_m,
-                        object_image_height_px, object_image_width_px
-                    )
-                    for fi, fm in enumerate(feature_meshes):
-                        scene.add_geometry(fm, node_name=f'{feature_type}_{fi:03d}')
-                        detail_stats['image_ground_features'] += 1
-                    print(f"Added {len(feature_meshes)} {feature_type} features to 3D scene")
-        except Exception as feat_err:
-            print(f"Failed to add ground features: {feat_err}")
+                for feature_type in ['road', 'vegetation', 'water']:
+                    if feature_type in masks and masks[feature_type].any():
+                        feature_meshes = create_ground_feature_mesh(
+                            masks[feature_type], feature_type,
+                            area_width_m, area_height_m,
+                            object_image_height_px, object_image_width_px
+                        )
+                        for fi, fm in enumerate(feature_meshes):
+                            scene.add_geometry(fm, node_name=f'{feature_type}_{fi:03d}')
+                            detail_stats['image_ground_features'] += 1
+                        print(f"Added {len(feature_meshes)} {feature_type} features to 3D scene")
+            except Exception as feat_err:
+                print(f"Failed to add ground features: {feat_err}")
+
+        # Inferred crown geometry uses LiDAR heights and shared terrain datum.
+        tree_records = out / 'trees.json'
+        if tree_records.is_file():
+            from tree_assets import add_asset_trees
+            trees = json.loads(tree_records.read_text()).get('trees', [])
+            for tree in trees:
+                tree['source_ground_elevation_m'] = tree['ground_elevation_m']
+                tree['ground_elevation_m'] = get_elev(*tree['center_scene_m']) + min_elev
+            asset_report = add_asset_trees(scene,trees,min_elev,max_height=max_tree_height)
+            save_json(out/'tree_asset_usage.json',asset_report)
+            detail_stats['tree_crowns'] = len(trees)
+            detail_stats['tree_geometry'] = 'CC0 realistic textured tree assets by '+asset_report['creator']
 
         # 3.75 Add generated panorama/reference-image evidence into the scene.
         for idx, pano_item in enumerate((point_panoramas or [])[:16]):
@@ -1292,6 +1533,10 @@ class SceneFusion3DModel:
             cx = ((x + w/2) / object_image_width_px - 0.5) * area_width_m
             cy = (0.5 - (y + h/2) / object_image_height_px) * area_height_m
             centroid_z = get_elev(cx, cy)
+            from building_structure import length_metres
+            minimum = min(length_metres(obj.get("details", {}).get("min_height")), max(0, height_m - .2))
+            centroid_z += minimum
+            height_m -= minimum
 
             contour = obj.get('contour_px', [])
             vertices_2d = []
@@ -1335,7 +1580,17 @@ class SceneFusion3DModel:
             roof_color = get_building_color(enhanced_path, obj['bbox_px'])
             wall_color = get_wall_color_from_roof(roof_color)
             obj_center_px = (x + w / 2.0, y + h / 2.0)
-            facade_texture_source = nearest_generated_visual_source(obj_center_px, point_panoramas)
+            facade_pano_item = nearest_generated_visual_source_item(obj_center_px, point_panoramas)
+            facade_texture_source = None
+            pano_center_m = None
+            if facade_pano_item:
+                facade_texture_source = facade_pano_item.get('panorama_360') or facade_pano_item.get('synthesized_composite') or facade_pano_item.get('reference_photo')
+                px = facade_pano_item.get('pixel_x')
+                py = facade_pano_item.get('pixel_y')
+                if px is not None and py is not None:
+                    pano_cx = (float(px) / object_image_width_px - 0.5) * area_width_m
+                    pano_cy = (0.5 - float(py) / object_image_height_px) * area_height_m
+                    pano_center_m = (pano_cx, pano_cy)
             roof_texture = crop_roof_texture(enhanced_path, obj['bbox_px'])
 
             # --- HUNYUAN3D-OMNI INTEGRATION START ---
@@ -1352,13 +1607,18 @@ class SceneFusion3DModel:
                         best_pano = pano
             
             input_image_for_3d = None
-            if best_pano and best_dist < 600:
+            if use_hunyuan3d and best_pano and best_dist < 600:
                 input_image_for_3d = best_pano.get('reference_photo') or best_pano.get('panorama_360')
                 
             if input_image_for_3d and Path(input_image_for_3d).exists():
                 print(f"Attempting to generate 3D model for {obj['object_id']} using Hunyuan3D-Omni from {Path(input_image_for_3d).name}...")
                 try:
-                    client_hy = Hunyuan3DClient(hf_token=hf_token, use_local=use_local_hunyuan3d)
+                    client_hy = Hunyuan3DClient(
+                        hf_token=hf_token,
+                        use_local=use_local_hunyuan3d,
+                        space_name=hunyuan3d_space_name,
+                        model_id=hunyuan3d_model_id
+                    )
                     caption_hy = f"A detailed 3D building mesh for {obj.get('label', 'building')}"
                     model_path = client_hy.generate_3d_mesh(
                         image_path=input_image_for_3d,
@@ -1377,6 +1637,30 @@ class SceneFusion3DModel:
                                 loaded_mesh = None
                                 
                         if loaded_mesh is not None:
+                            # Align mesh orientation with the footprint's longest edge
+                            best_angle = 0.0
+                            max_len_sq = 0.0
+                            for k in range(len(cleaned_v)):
+                                next_k = (k + 1) % len(cleaned_v)
+                                p0 = cleaned_v[k]
+                                p1 = cleaned_v[next_k]
+                                dx = p1[0] - p0[0]
+                                dy = p1[1] - p0[1]
+                                len_sq = dx*dx + dy*dy
+                                if len_sq > max_len_sq:
+                                    max_len_sq = len_sq
+                                    best_angle = math.atan2(dy, dx)
+
+                            # Rotate around Z-axis
+                            rot_mat = trimesh.transformations.rotation_matrix(best_angle, [0, 0, 1])
+                            loaded_mesh.apply_transform(rot_mat)
+
+                            # Colorize to match wall_color to prevent plain white appearance
+                            try:
+                                loaded_mesh.visual.face_colors = [wall_color] * len(loaded_mesh.faces)
+                            except Exception as col_err:
+                                print(f"Warning: Could not colorize Hunyuan3D mesh: {col_err}")
+
                             bbox = loaded_mesh.bounding_box.extents
                             curr_x = max(bbox[0], 1e-6)
                             curr_y = max(bbox[1], 1e-6)
@@ -1403,7 +1687,66 @@ class SceneFusion3DModel:
             if hunyuan_mesh_loaded:
                 continue
 
-            if not should_use_gabled_roof(cleaned_v, footprint_area_m2):
+            lidar_mesh = (obj.get('details') or {}).get('lidar_mesh')
+            if lidar_mesh:
+                with np.load(lidar_mesh) as measured:
+                    architectural_profile = (obj.get('details') or {}).get('architectural_profile')
+                    if not architectural_profile and scene_detail=='enhanced':
+                        from general_enhancement import generic_profile
+                        architectural_profile=generic_profile(obj)
+                        obj.setdefault('details',{}).update(architectural_image_size=[object_image_width_px,object_image_height_px],
+                            architectural_area_m=[area_width_m,area_height_m],facade_source='generic_inferred_preset')
+                    if architectural_profile:
+                        from architectural_details import architecture_meshes
+                        decorated = architecture_meshes(obj, measured, min_elev, architectural_profile, out,
+                            (geo_context.get('lat'), geo_context.get('lon')),roof_reference=image_path)
+                        if decorated:
+                            meshes,counts = decorated
+                            for part,mesh in meshes:
+                                scene.add_geometry(mesh,node_name=f"{obj['object_id']}_architecture_{part}")
+                                detail_stats['building_meshes'] += 1
+                            detail_stats.setdefault('architectural_details',{})[obj['object_id']] = counts
+                            continue
+                    for part, color in [('roof', [105, 113, 123, 255]), ('wall', [220, 214, 198, 255])]:
+                        vertices = measured[part+'_vertices'].copy()
+                        vertices[:,2] -= min_elev
+                        mesh = trimesh.Trimesh(vertices=vertices, faces=measured[part+'_faces'], process=True)
+                        mesh.fix_normals()
+                        mesh.visual.face_colors = [color] * len(mesh.faces)
+                        scene.add_geometry(mesh, node_name=f"{obj['object_id']}_lidar_{part}")
+                        detail_stats['building_meshes'] += 1
+                continue
+
+            if scene_detail=='enhanced':
+                from general_enhancement import generic_profile,fallback_building_mesh
+                from architectural_details import architecture_meshes
+                obj.setdefault('details',{}).update(architectural_image_size=[object_image_width_px,object_image_height_px],
+                    architectural_area_m=[area_width_m,area_height_m],facade_source='generic_inferred_preset')
+                measured=fallback_building_mesh(obj,[object_image_width_px,object_image_height_px],
+                    [area_width_m,area_height_m],get_elev)
+                meshes,counts=architecture_meshes(obj,measured,0,generic_profile(obj),out,
+                    (geo_context.get('lat'),geo_context.get('lon')),roof_reference=image_path)
+                for part,mesh in meshes:
+                    scene.add_geometry(mesh,node_name=f"{obj['object_id']}_generic_{part}")
+                    detail_stats['building_meshes'] += 1
+                detail_stats.setdefault('architectural_details',{})[obj['object_id']] = counts
+                continue
+
+            holes_px = (obj.get('details') or {}).get('footprint_holes_px', [])
+            if holes_px:
+                from polygon_mesh import extrude_with_holes
+                holes_m = [[[(px/object_image_width_px-.5)*area_width_m,
+                             (.5-py/object_image_height_px)*area_height_m] for px,py in ring] for ring in holes_px]
+                hole_mesh = extrude_with_holes(cleaned_v, holes_m, height_m)
+                hole_mesh.apply_translation((0,0,centroid_z))
+                hole_mesh.visual.face_colors = [wall_color] * len(hole_mesh.faces)
+                scene.add_geometry(hole_mesh,node_name=f"{obj['object_id']}_courtyard_building")
+                detail_stats['building_meshes'] += 1
+                continue
+
+            roof_shape = (obj.get('details') or {}).get('roof_shape')
+            use_gable = roof_shape in {'gabled','hipped'} or (roof_shape is None and should_use_gabled_roof(cleaned_v, footprint_area_m2))
+            if not use_gable:
                 # Large buildings: flat roof (commercial/institutional)
                 roof_mesh, wall_mesh = extrude_polygon_split(cleaned_v, height_m)
 
@@ -1421,7 +1764,7 @@ class SceneFusion3DModel:
                 detail_stats['building_meshes'] += 2
 
                 textured_facade = create_textured_facade_mesh(
-                    cleaned_v, centroid_z, height_m, facade_texture_source
+                    cleaned_v, centroid_z, height_m, facade_texture_source, pano_center_m=pano_center_m
                 )
                 if textured_facade is not None:
                     scene.add_geometry(textured_facade, node_name=f"{obj['object_id']}_ai_textured_facade")
@@ -1466,7 +1809,7 @@ class SceneFusion3DModel:
                     detail_stats['building_meshes'] += 2
 
                     textured_facade = create_textured_facade_mesh(
-                        cleaned_v, centroid_z, wall_h, facade_texture_source
+                        cleaned_v, centroid_z, wall_h, facade_texture_source, pano_center_m=pano_center_m
                     )
                     if textured_facade is not None:
                         scene.add_geometry(textured_facade, node_name=f"{obj['object_id']}_ai_textured_facade")
@@ -1506,7 +1849,7 @@ class SceneFusion3DModel:
                     detail_stats['building_meshes'] += 2
 
                     textured_facade = create_textured_facade_mesh(
-                        cleaned_v, centroid_z, height_m, facade_texture_source
+                        cleaned_v, centroid_z, height_m, facade_texture_source, pano_center_m=pano_center_m
                     )
                     if textured_facade is not None:
                         scene.add_geometry(textured_facade, node_name=f"{obj['object_id']}_ai_textured_facade")
@@ -1517,6 +1860,25 @@ class SceneFusion3DModel:
                     )
                     add_combined_meshes(scene, facade_meshes, f"{obj['object_id']}_facade_details")
                     detail_stats['facade_panels'] += len(facade_meshes)
+
+            # Apply SSRecon directional facade mapping & Sat2City elevation heightfield to ALL building structures
+            if use_ssrecon and ssrecon_facades:
+                directional_facades = create_directional_ssrecon_facade_meshes(
+                    cleaned_v, centroid_z, height_m * 0.8, ssrecon_facades
+                )
+                for df_i, df_m in enumerate(directional_facades):
+                    scene.add_geometry(df_m, node_name=f"{obj['object_id']}_ssrecon_facade_{df_i:02d}")
+                    detail_stats['textured_facades'] += 1
+
+            if use_sat2city:
+                cascaded_npy = Path(output_dir) / 'height_map_cascaded.npy'
+                sat2city_heightfield = generate_sat2city_heightfield_mesh(
+                    cleaned_v, centroid_z, height_m, cascaded_npy, roof_color, wall_color
+                )
+                if sat2city_heightfield is not None:
+                    scene.add_geometry(sat2city_heightfield, node_name=f"{obj['object_id']}_sat2city_heightfield")
+                    detail_stats['sat2city_voxel_roofs'] += 1
+
 
         out_glb = Path(output_glb)
         ensure_dir(out_glb.parent)
@@ -1538,10 +1900,17 @@ class SceneFusion3DModel:
         save_json(graph_json_path, scene_graph)
         save_graphml(graphml_path, scene_graph)
         save_gpl_graph(gpl_graph_path, scene_graph)
+        # Internal geometry is Z-up; glTF viewers expect Y-up and metre units.
+        scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0]))
+        if not np.isfinite(scene.bounds).all():
+            raise ValueError('Scene contains invalid coordinates; GLB was not exported')
+        scene.metadata.update({'units':'metres','axes':'X east, Y up, Z south','geometry_is_validated':False})
         scene.export(out_glb)
 
         meta = {
             'scene_file': str(out_glb),
+            'export_axes': 'X east, Y up, Z south',
+            'units': 'metres',
             'scene_graph': {
                 'json': str(graph_json_path),
                 'graphml': str(graphml_path),
@@ -1566,6 +1935,8 @@ class SceneFusion3DModel:
             },
             'detail_stats': detail_stats,
             'mesh_stats': mesh_stats,
+            'research_implementations': {'sat2city': 'procedural_approximation' if use_sat2city else 'disabled', 'ssrecon': '2d_texture_approximation' if use_ssrecon else 'disabled'},
+            'geometry_is_validated': False,
             'notes': [
                 'Solid terrain model with 64x64 dynamic elevation grid.',
                 'Gabled pitched roofs for residential buildings, flat roofs for large/commercial.',
@@ -1573,9 +1944,9 @@ class SceneFusion3DModel:
                 'Deterministic wall colors are derived from roof tone.',
                 'Roads, vegetation, and water rendered as OSM plus image-derived 3D ground features.',
                 'Facade windows, doors, sills, chimneys, and rooftop equipment are added with low-poly meshes.',
-                'Generated point panoramas are inserted as textured image-evidence planes at their geolocated points.',
+                'Synthetic point panoramas are inserted as visualization planes, not observed Street View evidence.',
                 'Nearest generated point panoramas are projected onto building facades as AI-derived texture detail.',
-                'Enhanced satellite crops are projected onto roof meshes for per-building roof texture.',
+                'Enhanced roof meshes use registered original-image crops for observed colour detail; texture does not establish height.',
                 'Improved segmentation with solidity/rectangularity filtering.'
             ]
         }

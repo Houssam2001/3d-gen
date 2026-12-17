@@ -1,0 +1,47 @@
+{
+  "assets": [
+    {
+      "file": "QVOop92WmG.glb",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "page": "https://poly.pizza/m/QVOop92WmG",
+      "download": "https://static.poly.pizza/2c5938cb-4005-4958-829b-e191be39b3b9.glb",
+      "sha256": "f38d3e28803609be98fc0fe2d3315f505ae2cd338168f12fec1f93299b4d39b6",
+      "triangles": 3505,
+      "style": "stylized"
+    },
+    {
+      "file": "YWjGDJ9F7g.glb",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "page": "https://poly.pizza/m/YWjGDJ9F7g",
+      "download": "https://static.poly.pizza/856b5db4-21c1-406b-a800-d96843d1ec69.glb",
+      "sha256": "2bbb3d68b88f9d05cddcc1d6d9cd1ec83c8652eda62bc26e973dee2b870415a9",
+      "triangles": 3280,
+      "style": "stylized"
+    },
+    {
+      "file": "aVOxaHRPWe.glb",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "page": "https://poly.pizza/m/aVOxaHRPWe",
+      "download": "https://static.poly.pizza/7bf2aa94-cc44-40d9-a93c-9489eb09e008.glb",
+      "sha256": "b591827c6aad32ec9fd964d878f3925c302d2a144597f1d5e84068df99b880ba",
+      "triangles": 5648,
+      "style": "stylized"
+    },
+    {
+      "file": "polyhaven_tree_small_02.glb",
+      "creator": "Rico Cilliers / Poly Haven",
+      "license": "CC0-1.0",
+      "style": "realistic",
+      "page": "https://polyhaven.com/a/tree_small_02",
+      "download": "https://api.polyhaven.com/files/tree_small_02",
+      "sha256": "6c0745cce8f42a441381ad2864951eb1019d1f74ffe47fd0754be95b592931fb",
+      "triangles": 58884,
+      "preparation": "Simplified bark meshes; whole-leaf canopy LOD with original leaf UVs, preserved area and alpha mask."
+    }
+  ],
+  "pack": "https://quaternius.com/packs/stylizednaturemegakit.html",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+}

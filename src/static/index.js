@@ -9,7 +9,11 @@ const widthInput = document.getElementById('input-width');
 const heightInput = document.getElementById('input-height');
 const addressInput = document.getElementById('input-address');
 const zoomSelect = document.getElementById('input-zoom');
-const gridSelect = document.getElementById('input-grid');
+const buildingSource = document.getElementById('building-source');
+let loadedRunId = null;
+let loadingRunId = null;
+let assetBase = '/api/outputs';
+let resolvedLocationQuery = null;
 const chkDownload = document.getElementById('chk-download');
 const chkOsm = document.getElementById('chk-osm');
 
@@ -128,6 +132,9 @@ function initMap() {
         attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
 
+    map.on('click', event => { tabCoords.click(); map.panTo(event.latlng); });
+    map.on('dragstart', () => tabCoords.click());
+
     // Initial bounding rectangle
     updateBoundsRectangle();
 
@@ -189,10 +196,13 @@ async function performGeocode() {
 
     btnGeocode.disabled = true;
     try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`);
+        const res = await fetch(`/api/geocode?query=${encodeURIComponent(query)}`);
         const data = await res.json();
-        if (data && data.length > 0) {
-            const result = data[0];
+        if (res.ok && data.lat !== undefined) {
+            const result = data;
+            resolvedLocationQuery = query;
+            widthInput.value = Math.round(result.area_width_m);
+            heightInput.value = Math.round(result.area_height_m);
             const lat = parseFloat(result.lat);
             const lon = parseFloat(result.lon);
             latInput.value = lat.toFixed(6);
@@ -224,10 +234,10 @@ function initThree() {
     gridHelper.position.y = -0.1;
     threeScene.add(gridHelper);
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.6);
     threeScene.add(ambientLight);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 2.2);
     dirLight.position.set(200, 400, 200);
     dirLight.castShadow = true;
     threeScene.add(dirLight);
@@ -361,6 +371,7 @@ function displayObjectDetails(nodeName) {
     listItems.forEach(item => {
         if (item.dataset.id === id) {
             cardObjTitle.textContent = item.querySelector('.det-title').textContent;
+            cardObjId.textContent = item.dataset.osmId || id;
             cardObjDims.textContent = item.dataset.dims;
             cardObjLevels.textContent = item.dataset.levels || 'N/A';
         }
@@ -374,9 +385,22 @@ function loadGLBModel(url) {
     // Show loading text in log
     appendLog("\nLoading 3D GLB Model into viewport...\n");
     
+    const requestedRun = loadingRunId;
     loader.load(url, (gltf) => {
+        if (requestedRun !== loadingRunId) return;
         // Clear previous model
         if (glbModel) {
+            deselectMesh();
+            glbModel.traverse(child => {
+                if (!child.isMesh) return;
+                child.geometry?.dispose();
+                for (const material of (Array.isArray(child.material) ? child.material : [child.material])) {
+                    if (!material) continue;
+                    for (const value of Object.values(material)) if (value?.isTexture) value.dispose();
+                    material.dispose();
+                }
+            });
+            originalMaterials.clear();
             threeScene.remove(glbModel);
         }
         
@@ -388,9 +412,13 @@ function loadGLBModel(url) {
         const size = box.getSize(new THREE.Vector3());
         
         // Translate model to align center to (0, 0, 0)
-        glbModel.position.x += (glbModel.position.x - center.x);
-        glbModel.position.z += (glbModel.position.z - center.z);
-        glbModel.position.y += (glbModel.position.y - box.min.y); // Floor on grid
+        glbModel.position.set(-center.x, -box.min.y, -center.z);
+        const radius = Math.max(size.x, size.y, size.z, 1);
+        threeCamera.near = Math.max(0.05, radius / 10000);
+        threeCamera.far = radius * 30;
+        threeCamera.position.set(radius * 0.9, radius * 0.8, radius * 0.9);
+        threeCamera.updateProjectionMatrix();
+        threeControls.maxDistance = radius * 12;
         
         threeScene.add(glbModel);
         
@@ -399,6 +427,8 @@ function loadGLBModel(url) {
         
         // Hide overlay
         document.getElementById('viewport-overlay').classList.add('hidden');
+        loadedRunId = requestedRun;
+        loadingRunId = null;
         appendLog("3D GLB Model rendered successfully.");
     }, 
     (xhr) => {
@@ -409,6 +439,7 @@ function loadGLBModel(url) {
     }, 
     (error) => {
         appendLog(`Error loading GLB model: ${error.message}`);
+        loadingRunId = null;
         console.error(error);
     });
 }
@@ -417,7 +448,8 @@ function loadGLBModel(url) {
 btnRun.addEventListener('click', startPipelineRun);
 btnCancel.addEventListener('click', cancelPipelineRun);
 btnLoadLatest.addEventListener('click', () => {
-    loadGLBModel('/api/outputs/scene.glb');
+    loadingRunId = loadedRunId;
+    loadGLBModel(`${assetBase}/scene.glb`);
 });
 
 async function startPipelineRun() {
@@ -430,15 +462,21 @@ async function startPipelineRun() {
         area_width_m: parseFloat(widthInput.value),
         area_height_m: parseFloat(heightInput.value),
         zoom: parseInt(zoomSelect.value),
-        tile_grid: parseInt(gridSelect.value),
+        tile_grid: 3,
+        building_source: buildingSource.value,
+        scene_detail: document.getElementById('scene-detail').value,
+        trees: document.getElementById('tree-mode').value,
+        max_tree_height_m: Number(document.getElementById('tree-height').value),
         download_tiles: chkDownload.checked,
         use_osm: chkOsm.checked
     };
 
     if (tabAddress.classList.contains('active') && addressInput.value.trim()) {
         requestData.location = addressInput.value.trim();
-        requestData.lat = null;
-        requestData.lon = null;
+        if (resolvedLocationQuery !== addressInput.value.trim()) {
+            requestData.lat = null;
+            requestData.lon = null;
+        }
     }
 
     appendLog("\n=== Submitting Run Request to FastAPI server ===");
@@ -497,7 +535,7 @@ async function checkStatus() {
             
             logOutput.textContent = data.logs;
             
-            if (isScrolledToBottom || state.status === "running") {
+            if (isScrolledToBottom || data.status === "running") {
                 consoleBody.scrollTop = consoleBody.scrollHeight;
             }
         }
@@ -515,11 +553,33 @@ async function checkStatus() {
             btnCancel.disabled = true;
             
             // Check if glb exists and load it if not loaded
-            if (data.outputs.glb && !glbModel) {
-                loadGLBModel('/api/outputs/scene.glb');
-                loadDetections();
+            assetBase = data.asset_base;
+            if (loadedRunId === null && loadingRunId === null && data.quality) {
+                const center = data.quality.source_status?.imagery?.center_wgs84;
+                if (center) {
+                    latInput.value = center[0]; lonInput.value = center[1];
+                    const area = data.quality.source_status.imagery.area_m;
+                    if (area) { widthInput.value = area[0]; heightInput.value = area[1]; }
+                    map.setView(center, 16);
+                }
             }
-            updateAssets(data.outputs);
+            if (data.outputs.glb && data.run_id !== loadedRunId && data.run_id !== loadingRunId) {
+                loadingRunId = data.run_id;
+                loadGLBModel(`${assetBase}/scene.glb`);
+                loadDetections();
+                updateAssets(data.outputs);
+            }
+            const notes = (data.quality?.warnings || []).join(' ');
+            const sources = data.quality?.source_status || {};
+            const credits = [sources.imagery?.provider === 'Esri World Imagery' ? 'Imagery: Esri and contributors' : 'Supplied imagery'];
+            if (['available','cached'].includes(sources.osm?.status)) credits.push('Map data © OpenStreetMap contributors');
+            if (sources.lidar?.status === 'available') credits.push('Terrain: Environment Agency LiDAR');
+            else if (sources.terrain?.status === 'available') credits.push('Terrain: Copernicus DEM / Open-Meteo');
+            if ((sources.trees?.count || 0) > 0) credits.push('Trees: Poly Haven / Rico Cilliers (CC0)');
+            document.getElementById('data-credit').textContent = credits.join(' · ');
+            document.getElementById('quality-note').textContent = notes || 'Approximate scene. Building heights and unseen surfaces are not independently validated.';
+            document.getElementById('download-glb').href = `${assetBase}/scene.glb`;
+            document.getElementById('download-glb').classList.remove('hidden');
         } else if (data.status === "failed") {
             statusBadge.className = "status-badge status-failed";
             statusText.textContent = "FAILED";
@@ -552,15 +612,15 @@ function updateAssets(outputs) {
     const ts = new Date().getTime(); // cache buster
     
     if (outputs.panorama_enhanced) {
-        imgPano.src = `/api/outputs/panorama_enhanced.png?t=${ts}`;
+        imgPano.src = `${assetBase}/panorama_enhanced.png?t=${ts}`;
         imgPano.nextElementSibling.classList.add('hidden');
     }
     if (outputs.depth_map) {
-        imgDepth.src = `/api/outputs/depth_map.png?t=${ts}`;
+        imgDepth.src = `${assetBase}/depth_map.png?t=${ts}`;
         imgDepth.nextElementSibling.classList.add('hidden');
     }
     if (outputs.heat_map) {
-        imgHeat.src = `/api/outputs/heat_map.png?t=${ts}`;
+        imgHeat.src = `${assetBase}/heat_map.png?t=${ts}`;
         imgHeat.nextElementSibling.classList.add('hidden');
     }
 }
@@ -568,7 +628,7 @@ function updateAssets(outputs) {
 // Load detected objects
 async function loadDetections() {
     try {
-        const res = await fetch('/api/outputs/dimensions.json');
+        const res = await fetch(`${assetBase}/dimensions.json`);
         if (!res.ok) return;
         const dims = await res.json();
         
@@ -577,7 +637,8 @@ async function loadDetections() {
         let count = 0;
         let maxHeight = 0;
         
-        dims.forEach(item => {
+        const items = Array.isArray(dims) ? dims : (dims.objects || []);
+        items.forEach(item => {
             count++;
             const h = parseFloat(item.height_m) || 0;
             if (h > maxHeight) maxHeight = h;
@@ -585,16 +646,18 @@ async function loadDetections() {
             const li = document.createElement('li');
             li.className = "detection-list-item";
             li.dataset.id = item.object_id || `object_${count}`;
+            li.dataset.osmId = item.details?.osm_id || '';
             li.dataset.dims = `${item.width_m}m x ${item.length_m}m x ${item.height_m}m`;
-            li.dataset.levels = item.building_levels || 'N/A';
+            li.dataset.levels = item.details?.building_levels || item.details?.floors_estimate || 'N/A';
             
-            li.innerHTML = `
-                <div class="det-left">
-                    <span class="det-title">${item.label || 'Building'} (${item.object_id})</span>
-                    <span class="det-meta">W:${item.width_m}m | L:${item.length_m}m | H:${item.height_m}m</span>
-                </div>
-                <span class="det-badge">${item.method || 'OSM'}</span>
-            `;
+            const left = document.createElement('div'); left.className = 'det-left';
+            const title = document.createElement('span'); title.className = 'det-title';
+            title.textContent = `${item.details?.name || item.label || 'Building'} (${item.object_id})`;
+            const meta = document.createElement('span'); meta.className = 'det-meta';
+            meta.textContent = `W:${item.width_m}m | L:${item.length_m}m | H:${item.height_m}m`;
+            const badge = document.createElement('span'); badge.className = 'det-badge';
+            badge.textContent = item.method || 'Unknown';
+            left.append(title, meta); li.append(left, badge);
             
             li.addEventListener('click', () => {
                 // Focus in Three.js Scene

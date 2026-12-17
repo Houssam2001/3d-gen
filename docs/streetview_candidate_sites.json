@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Parnham House project image centre Dorset UK",
+    "lat": 50.800689,
+    "lon": -2.7451297,
+    "evidence_class": "project_case_coverage_unverified",
+    "reference": "examples/parnham_satellite.png",
+    "note": "Project input centre, not a surveyed facade point. Internal estate paths and facade visibility require individual checks."
+  },
+  {
+    "name": "Google metadata documentation example Svalbard coordinate",
+    "lat": 78.648401,
+    "lon": 14.194336,
+    "evidence_class": "official_documented_zero_results_example",
+    "reference": "https://developers.google.com/maps/documentation/streetview/metadata",
+    "note": "Google documentation Example 2 shows ZERO_RESULTS for this coordinate. This is documented example evidence, not a current live result; imagery may have changed."
+  },
+  {
+    "name": "Central Guangzhou mainland China",
+    "lat": 23.1291,
+    "lon": 113.2644,
+    "evidence_class": "historical_regional_google_coverage_gap",
+    "reference": "https://ual.sg/publication/2021-land-svi-review/2021-land-svi-review.pdf",
+    "note": "2021 review documents mainland China Google imagery gap and alternative Baidu/Tencent services. This city point is a proposed sampling location, not a current verified absence."
+  },
+  {
+    "name": "Central Shanghai mainland China",
+    "lat": 31.2304,
+    "lon": 121.4737,
+    "evidence_class": "historical_regional_google_coverage_gap",
+    "reference": "https://ual.sg/publication/2021-land-svi-review/2021-land-svi-review.pdf",
+    "note": "Historical regional evidence only. Alternative street imagery may exist. Check this exact coordinate before claiming missing Google coverage."
+  },
+  {
+    "name": "Rabat Morocco proposed sampling point",
+    "lat": 34.0209,
+    "lon": -6.8416,
+    "evidence_class": "historical_regional_google_coverage_gap",
+    "reference": "https://ual.sg/publication/2021-land-svi-review/2021-land-svi-review.pdf",
+    "note": "2021 review describes Morocco Google coverage gap and Carte.ma alternative. City point selected for a future check, not a current verified absence."
+  },
+  {
+    "name": "Singapore central study candidate",
+    "lat": 1.3521,
+    "lon": 103.8198,
+    "evidence_class": "building_visibility_gap_study_region",
+    "reference": "https://arxiv.org/abs/2409.15386",
+    "note": "The paper studies Singapore and reports building-level visibility gaps despite road coverage. This coordinate is a proposed control point; it is not a paper-identified missing building."
+  }
+]

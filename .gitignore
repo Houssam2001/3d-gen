@@ -17,3 +17,13 @@ Thumbs.db
 outputs/
 cache/
 scratch/
+
+# Local authoring work and Office lock files
+.presentation_build/
+~$*
+
+# Provider credentials and local environment settings
+.env
+.env.*
+!.env.example
+*.pem

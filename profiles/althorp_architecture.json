@@ -1,0 +1,11 @@
+{
+  "name": "Althorp architectural interpretation",
+  "geometry_accuracy": "approximate_reference_based_visualization",
+  "sources": ["https://althorp.com/", "https://historicengland.org.uk/listing/the-list/list-entry/1356626", "https://historicengland.org.uk/listing/the-list/list-entry/1054034"],
+  "buildings": {
+    "way/93094187": {"style":"house", "wall_rgb":[183,178,161], "trim_rgb":[223,216,194], "window_spacing_m":3.5, "roof_rgb":[100,109,117], "max_dormers":10, "max_chimneys":6, "front_midpoint_scene_m":[-9.3,6.7]},
+    "relation/10702564": {"style":"stables", "wall_rgb":[174,145,103], "trim_rgb":[218,198,157], "window_spacing_m":4.0, "roof_rgb":[92,100,108], "max_dormers":0, "max_chimneys":0}
+  },
+  "reference_center_wgs84": [52.2800647,-1.0018243],
+  "limitations": "Window counts, dimensions, detail placement and material patterns are authored approximations. Photographs are references, not projected facade textures. Roof elevations remain LiDAR-derived; dormers and chimneys are an optional inferred detail layer."
+}

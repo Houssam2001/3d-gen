@@ -1,0 +1,91 @@
+test_detail_layer_keeps_source_roof_and_is_scoped_to_building (test_architectural_details.ArchitecturalTests.test_detail_layer_keeps_source_roof_and_is_scoped_to_building) ... ok
+test_material_patterns_repeat_deterministically (test_architectural_details.ArchitecturalTests.test_material_patterns_repeat_deterministically) ... ok
+test_compact_roof_features_exclude_craters_vegetation_and_broad_roof_slopes (test_building_structure.BuildingStructureTests.test_compact_roof_features_exclude_craters_vegetation_and_broad_roof_slopes) ... ok
+test_lengths_accept_units_and_reject_invalid_values (test_building_structure.BuildingStructureTests.test_lengths_accept_units_and_reject_invalid_values) ... ok
+test_mapped_roof_slope_and_elevated_part_base (test_building_structure.BuildingStructureTests.test_mapped_roof_slope_and_elevated_part_base) ... /Users/houssammachmechh/Desktop/hvn-labs/satellite_ai_fusion_3d/.venv/lib/python3.13/site-packages/shapely/constructive.py:1353: RuntimeWarning: divide by zero encountered in oriented_envelope
+  return lib.oriented_envelope(geometry, **kwargs)
+/Users/houssammachmechh/Desktop/hvn-labs/satellite_ai_fusion_3d/.venv/lib/python3.13/site-packages/shapely/constructive.py:1353: RuntimeWarning: invalid value encountered in oriented_envelope
+  return lib.oriented_envelope(geometry, **kwargs)
+ok
+test_osm_parts_and_roof_attributes_survive_loading (test_building_structure.BuildingStructureTests.test_osm_parts_and_roof_attributes_survive_loading) ... ok
+test_parts_replace_parent_and_preserve_their_own_heights (test_building_structure.BuildingStructureTests.test_parts_replace_parent_and_preserve_their_own_heights) ... ok
+test_new_cli_and_api_use_general_enhancement_defaults (test_general_enhancement.DefaultAndBoundaryTests.test_new_cli_and_api_use_general_enhancement_defaults) ... ok
+test_visual_trim_stays_in_selected_scene_bounds (test_general_enhancement.DefaultAndBoundaryTests.test_visual_trim_stays_in_selected_scene_bounds) ... /Users/houssammachmechh/Desktop/hvn-labs/satellite_ai_fusion_3d/.venv/lib/python3.13/site-packages/shapely/constructive.py:1353: RuntimeWarning: divide by zero encountered in oriented_envelope
+  return lib.oriented_envelope(geometry, **kwargs)
+/Users/houssammachmechh/Desktop/hvn-labs/satellite_ai_fusion_3d/.venv/lib/python3.13/site-packages/shapely/constructive.py:1353: RuntimeWarning: invalid value encountered in oriented_envelope
+  return lib.oriented_envelope(geometry, **kwargs)
+ok
+test_blank_green_lawn_is_not_covered_with_trees (test_general_enhancement.GeneralEnhancementTests.test_blank_green_lawn_is_not_covered_with_trees) ... ok
+test_clipped_gabled_roof_preserves_total_height (test_general_enhancement.GeneralEnhancementTests.test_clipped_gabled_roof_preserves_total_height) ... ok
+test_generic_profile_is_not_althorp_specific (test_general_enhancement.GeneralEnhancementTests.test_generic_profile_is_not_althorp_specific) ... ok
+test_real_tree_assets_have_texture_and_normalized_height (test_general_enhancement.GeneralEnhancementTests.test_real_tree_assets_have_texture_and_normalized_height) ... ok
+test_tree_instances_cap_size_without_overwriting_source_height (test_general_enhancement.GeneralEnhancementTests.test_tree_instances_cap_size_without_overwriting_source_height) ... ok
+test_cancel_before_subprocess_start (test_geographic_pipeline.CancellationRegressionTests.test_cancel_before_subprocess_start) ... ok
+test_cancel_running_real_subprocess (test_geographic_pipeline.CancellationRegressionTests.test_cancel_running_real_subprocess) ... ok
+test_courtyard_mesh_volume_and_roof_opening (test_geographic_pipeline.GeographicPipelineTests.test_courtyard_mesh_volume_and_roof_opening) ... ok
+test_download_crops_to_requested_area_and_wraps_tiles (test_geographic_pipeline.GeographicPipelineTests.test_download_crops_to_requested_area_and_wraps_tiles) ... ok
+test_empty_mapped_scene_is_valid_terrain_and_y_up (test_geographic_pipeline.GeographicPipelineTests.test_empty_mapped_scene_is_valid_terrain_and_y_up) ... /private/var/folders/qr/t1s6xr851lz6qhf92rc3c7h40000gn/T/satellite-repository-check-ry6n69x6/src/model4_scene_fusion.py:1283: ResourceWarning: unclosed file <_io.BufferedReader name='/var/folders/qr/t1s6xr851lz6qhf92rc3c7h40000gn/T/tmp47x3o726/image.png'>
+  object_image_width_px, object_image_height_px = Image.open(enhanced_path).size
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_extent_plan_keeps_fractional_center_and_adapts_zoom (test_geographic_pipeline.GeographicPipelineTests.test_extent_plan_keeps_fractional_center_and_adapts_zoom) ... ok
+test_height_tags_support_skyscrapers_units_and_invalid_fallback (test_geographic_pipeline.GeographicPipelineTests.test_height_tags_support_skyscrapers_units_and_invalid_fallback) ... ok
+test_incomplete_terrain_is_not_validated (test_geographic_pipeline.GeographicPipelineTests.test_incomplete_terrain_is_not_validated) ... ok
+test_map_api_resolves_node_references (test_geographic_pipeline.GeographicPipelineTests.test_map_api_resolves_node_references) ... ok
+test_map_urls_and_coordinate_pairs (test_geographic_pipeline.GeographicPipelineTests.test_map_urls_and_coordinate_pairs) ... ok
+test_mapped_footprint_not_replaced_by_image_noise (test_geographic_pipeline.GeographicPipelineTests.test_mapped_footprint_not_replaced_by_image_noise) ... ok
+test_missing_tile_never_exports_blank_success (test_geographic_pipeline.GeographicPipelineTests.test_missing_tile_never_exports_blank_success) ... ok
+test_osm_relation_retains_hole_and_suppresses_member_way (test_geographic_pipeline.GeographicPipelineTests.test_osm_relation_retains_hole_and_suppresses_member_way) ... ok
+test_crossing_osm_roads_and_water_are_clipped (test_geographic_pipeline.SceneBoundaryRegressionTests.test_crossing_osm_roads_and_water_are_clipped) ... ok
+test_missing_data_refuses_successful_mesh (test_lidar_refinement.LidarTests.test_missing_data_refuses_successful_mesh) ... ok
+test_pixel_centres_and_bilinear_elevation (test_lidar_refinement.LidarTests.test_pixel_centres_and_bilinear_elevation) ... ok
+test_sloping_roof_and_courtyard_remain_observed (test_lidar_refinement.LidarTests.test_sloping_roof_and_courtyard_remain_observed) ... ok
+test_wrong_crs_rejected (test_lidar_refinement.LidarTests.test_wrong_crs_rejected) ... ok
+test_concave_canopy_center_stays_on_detected_region (test_realistic_trees.RealisticTreeTests.test_concave_canopy_center_stays_on_detected_region) ... ok
+test_default_tree_is_realistic_asset_with_preserved_leaf_area (test_realistic_trees.RealisticTreeTests.test_default_tree_is_realistic_asset_with_preserved_leaf_area) ... ok
+test_empty_region_is_rejected (test_realistic_trees.RealisticTreeTests.test_empty_region_is_rejected) ... ok
+test_disconnected_lower_wing_keeps_supported_level (test_roof_facade_consistency.RoofFacadeConsistencyTests.test_disconnected_lower_wing_keeps_supported_level) ... ok
+test_facade_rows_align_over_sloped_ground_and_uvs_continue (test_roof_facade_consistency.RoofFacadeConsistencyTests.test_facade_rows_align_over_sloped_ground_and_uvs_continue) ... ok
+test_isolated_low_returns_do_not_become_roof_craters (test_roof_facade_consistency.RoofFacadeConsistencyTests.test_isolated_low_returns_do_not_become_roof_craters) ... ok
+test_sparse_roof_returns_use_bounded_plane_instead_of_spikes (test_roof_facade_consistency.RoofFacadeConsistencyTests.test_sparse_roof_returns_use_bounded_plane_instead_of_spikes) ... ok
+test_alignment_requires_independent_buildings_and_recovers_known_offset (test_roof_geometry.RoofGeometryTests.test_alignment_requires_independent_buildings_and_recovers_known_offset) ... ok
+test_flat_and_sparse_roofs_do_not_acquire_guessed_hips (test_roof_geometry.RoofGeometryTests.test_flat_and_sparse_roofs_do_not_acquire_guessed_hips) ... /Users/houssammachmechh/Desktop/hvn-labs/satellite_ai_fusion_3d/.venv/lib/python3.13/site-packages/shapely/constructive.py:1353: RuntimeWarning: divide by zero encountered in oriented_envelope
+  return lib.oriented_envelope(geometry, **kwargs)
+/Users/houssammachmechh/Desktop/hvn-labs/satellite_ai_fusion_3d/.venv/lib/python3.13/site-packages/shapely/constructive.py:1353: RuntimeWarning: invalid value encountered in oriented_envelope
+  return lib.oriented_envelope(geometry, **kwargs)
+ok
+test_mapped_ridge_is_not_flattened_when_it_misses_the_sampling_grid (test_roof_geometry.RoofGeometryTests.test_mapped_ridge_is_not_flattened_when_it_misses_the_sampling_grid) ... ok
+test_repeated_roof_bays_preserve_a_real_valley (test_roof_geometry.RoofGeometryTests.test_repeated_roof_bays_preserve_a_real_valley) ... ok
+test_rotated_hip_geometry_recovers_rise_and_keeps_planar_faces (test_roof_geometry.RoofGeometryTests.test_rotated_hip_geometry_recovers_rise_and_keeps_planar_faces) ... ok
+test_absent_and_tiny_sources_use_fallback_without_inventing_detail (test_roof_textures.ObservedRoofTests.test_absent_and_tiny_sources_use_fallback_without_inventing_detail) ... ok
+test_disconnected_parts_and_shared_vertices_keep_global_registration (test_roof_textures.ObservedRoofTests.test_disconnected_parts_and_shared_vertices_keep_global_registration) ... ok
+test_north_south_and_east_west_registration_preserve_roof_heights (test_roof_textures.ObservedRoofTests.test_north_south_and_east_west_registration_preserve_roof_heights) ... ok
+test_observed_texture_and_uvs_survive_actual_glb_export (test_roof_textures.ObservedRoofTests.test_observed_texture_and_uvs_survive_actual_glb_export) ... ok
+test_rectangular_scene_keeps_each_axis_at_its_own_scale (test_roof_textures.ObservedRoofTests.test_rectangular_scene_keeps_each_axis_at_its_own_scale) ... ok
+test_grass_and_buildings_do_not_become_trees (test_roofs_and_trees.RoofTreeTests.test_grass_and_buildings_do_not_become_trees) ... ok
+test_hipped_roof_preserves_ridge_and_elevation (test_roofs_and_trees.RoofTreeTests.test_hipped_roof_preserves_ridge_and_elevation) ... ok
+test_step_between_low_wing_and_main_roof_is_kept (test_roofs_and_trees.RoofTreeTests.test_step_between_low_wing_and_main_roof_is_kept) ... ok
+test_tree_export_height_and_ground_datum (test_roofs_and_trees.RoofTreeTests.test_tree_export_height_and_ground_datum) ... ok
+test_cli_rejects_invalid_inputs (test_workflow.WorkflowRegressionTests.test_cli_rejects_invalid_inputs) ... ok
+test_disabled_height_approximation (test_workflow.WorkflowRegressionTests.test_disabled_height_approximation) ... ok
+test_missing_image_fails_without_placeholder (test_workflow.WorkflowRegressionTests.test_missing_image_fails_without_placeholder) ... ok
+test_point_limit_including_zero (test_workflow.WorkflowRegressionTests.test_point_limit_including_zero) ... ok
+test_server_rejects_duplicate_before_spawn (test_workflow.WorkflowRegressionTests.test_server_rejects_duplicate_before_spawn) ... ok
+test_server_validates_geometry_and_hides_stale_outputs (test_workflow.WorkflowRegressionTests.test_server_validates_geometry_and_hides_stale_outputs) ... ok
+test_stale_panorama_not_reused_as_ai (test_workflow.WorkflowRegressionTests.test_stale_panorama_not_reused_as_ai) ... ok
+test_streetview_coverage_semantics (test_workflow.WorkflowRegressionTests.test_streetview_coverage_semantics) ... ok
+test_unresolved_location_never_substitutes_parnham (test_workflow.WorkflowRegressionTests.test_unresolved_location_never_substitutes_parnham) ... ok
+
+----------------------------------------------------------------------
+Ran 62 tests in 2.050s
+
+OK
+Dimension map successfully saved to /var/folders/qr/t1s6xr851lz6qhf92rc3c7h40000gn/T/tmp47x3o726/panorama_dimensions.png
+Dimension map successfully saved to /var/folders/qr/t1s6xr851lz6qhf92rc3c7h40000gn/T/tmp2x75dj3c/panorama_dimensions.png
+Dimension map successfully saved to /var/folders/qr/t1s6xr851lz6qhf92rc3c7h40000gn/T/tmprgwjvqbu/panorama_dimensions.png
+Generating point panorama 1 centered at (64, 64) for new point...
+Saved style-guided 360-degree panorama fallback to /var/folders/qr/t1s6xr851lz6qhf92rc3c7h40000gn/T/tmp7mqibfj7/panorama_point_1_360.png
+Saved point panorama composite to /var/folders/qr/t1s6xr851lz6qhf92rc3c7h40000gn/T/tmp7mqibfj7/panorama_point_1_synthesized.png
+Generating point panorama 1 centered at (64, 64) for None...
+Geocoding location name: 'missing-test-place'...
+Could not geocode location 'missing-test-place'.

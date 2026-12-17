@@ -1,0 +1,604 @@
+{
+  "executed_at_utc": "2026-12-17T16:29:10.278781+00:00",
+  "protocol": {
+    "cases": 4,
+    "replicates_per_case": 5,
+    "noise_sigma_m": 0.05,
+    "training_grid_m": 0.7,
+    "test_points_per_run": 2000,
+    "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "baseline": "robust tilted plane fitted to identical noisy interior samples",
+    "proposed": "current fit_roof_model with identical robust-plane fallback on rejection",
+    "reference": "independent analytic formula evaluated at new continuous XY points",
+    "scope": "Idealised component verification. Shapes share the model family. No real-world benchmark or historic-prototype rerun."
+  },
+  "synthetic_summary": [
+    {
+      "kind": "gabled",
+      "runs": 5,
+      "accepted": 5,
+      "baseline_mae_m": 0.8642233516942612,
+      "baseline_rmse_m": 1.0107887441443695,
+      "baseline_p95_abs_m": 1.7755576397363373,
+      "proposed_mae_m": 0.026461472044372842,
+      "proposed_rmse_m": 0.16237069005337235,
+      "proposed_p95_abs_m": 0.003705906443327933,
+      "max_projected_area_relative_error": 3.383536836952858e-16
+    },
+    {
+      "kind": "hipped",
+      "runs": 5,
+      "accepted": 5,
+      "baseline_mae_m": 0.8486732544043916,
+      "baseline_rmse_m": 0.9769514863407947,
+      "baseline_p95_abs_m": 1.598014765880038,
+      "proposed_mae_m": 0.003584954418437449,
+      "proposed_rmse_m": 0.004239042090220221,
+      "proposed_p95_abs_m": 0.007350266019297749,
+      "max_projected_area_relative_error": 5.075305255429286e-16
+    },
+    {
+      "kind": "double_gable",
+      "runs": 5,
+      "accepted": 5,
+      "baseline_mae_m": 0.8630211360964924,
+      "baseline_rmse_m": 1.0022368868453928,
+      "baseline_p95_abs_m": 1.7251821857229779,
+      "proposed_mae_m": 0.022454710024446926,
+      "proposed_rmse_m": 0.11751033100857708,
+      "proposed_p95_abs_m": 0.004838436179989145,
+      "max_projected_area_relative_error": 8.458842092382147e-16
+    },
+    {
+      "kind": "flat",
+      "runs": 5,
+      "accepted": 0,
+      "baseline_mae_m": 0.0025306345701187026,
+      "baseline_rmse_m": 0.0029564851386165046,
+      "baseline_p95_abs_m": 0.005157792978466204,
+      "proposed_mae_m": 0.0025306345701187026,
+      "proposed_rmse_m": 0.0029564851386165046,
+      "proposed_p95_abs_m": 0.005157792978466204,
+      "max_projected_area_relative_error": 3.3835368369528573e-16
+    }
+  ],
+  "synthetic_runs": [
+    {
+      "kind": "gabled",
+      "seed": 101,
+      "test_points": 2000,
+      "fit_points": 544,
+      "model_accepted": true,
+      "selected": "hipped",
+      "bays": 1,
+      "baseline": {
+        "mae_m": 0.8648212087996519,
+        "rmse_m": 1.0122191496074637,
+        "p95_abs_m": 1.792478760658688
+      },
+      "proposed": {
+        "mae_m": 0.04115988142461708,
+        "rmse_m": 0.2543134781785432,
+        "p95_abs_m": 0.0037020583693802675
+      },
+      "projected_area_relative_error": 0.0
+    },
+    {
+      "kind": "gabled",
+      "seed": 102,
+      "test_points": 2000,
+      "fit_points": 544,
+      "model_accepted": true,
+      "selected": "hipped",
+      "bays": 1,
+      "baseline": {
+        "mae_m": 0.8748919177292204,
+        "rmse_m": 1.0216550103739135,
+        "p95_abs_m": 1.779856816006115
+      },
+      "proposed": {
+        "mae_m": 0.042924629992333964,
+        "rmse_m": 0.27518306268455955,
+        "p95_abs_m": 0.003703402434414471
+      },
+      "projected_area_relative_error": 0.0
+    },
+    {
+      "kind": "gabled",
+      "seed": 103,
+      "test_points": 2000,
+      "fit_points": 544,
+      "model_accepted": true,
+      "selected": "hipped",
+      "bays": 1,
+      "baseline": {
+        "mae_m": 0.8521454599996512,
+        "rmse_m": 0.9964184851262133,
+        "p95_abs_m": 1.7619144206734945
+      },
+      "proposed": {
+        "mae_m": 0.043446964282825656,
+        "rmse_m": 0.2767009102358545,
+        "p95_abs_m": 0.0012579233329610418
+      },
+      "projected_area_relative_error": 3.383536836952858e-16
+    },
+    {
+      "kind": "gabled",
+      "seed": 104,
+      "test_points": 2000,
+      "fit_points": 544,
+      "model_accepted": true,
+      "selected": "gabled",
+      "bays": 1,
+      "baseline": {
+        "mae_m": 0.8584929858426964,
+        "rmse_m": 1.006552729925029,
+        "p95_abs_m": 1.758641890009158
+      },
+      "proposed": {
+        "mae_m": 0.002423976314682989,
+        "rmse_m": 0.0029756464577986737,
+        "p95_abs_m": 0.005512977064862667
+      },
+      "projected_area_relative_error": 1.691768418476429e-16
+    },
+    {
+      "kind": "gabled",
+      "seed": 105,
+      "test_points": 2000,
+      "fit_points": 544,
+      "model_accepted": true,
+      "selected": "gabled",
+      "bays": 1,
+      "baseline": {
+        "mae_m": 0.8707651861000861,
+        "rmse_m": 1.0170983456892284,
+        "p95_abs_m": 1.7848963113342322
+      },
+      "proposed": {
+        "mae_m": 0.0023519082074045343,
+        "rmse_m": 0.002680352710105792,
+        "p95_abs_m": 0.004353171015021218
+      },
+      "projected_area_relative_error": 1.691768418476429e-16
+    },
+    {
+      "kind": "hipped",
+      "seed": 101,
+      "test_points": 2000,
+      "fit_points": 567,
+      "model_accepted": true,
+      "selected": "hipped",
+      "bays": 1,
+      "baseline": {
+        "mae_m": 0.8673675069372275,
+        "rmse_m": 0.9957221355188536,
+        "p95_abs_m": 1.6073236035529554
+      },
+      "proposed": {
+        "mae_m": 0.004588960370974704,
+        "rmse_m": 0.00524107418209257,
+        "p95_abs_m": 0.008163866009440569
+      },
+      "projected_area_relative_error": 5.075305255429286e-16
+    },
+    {
+      "kind": "hipped",
+      "seed": 102,
+      "test_points": 2000,
+      "fit_points": 567,
+      "model_accepted": true,
+      "selected": "hipped",
+      "bays": 1,
+      "baseline": {
+        "mae_m": 0.841853011290819,
+        "rmse_m": 0.9699182128610992,
+        "p95_abs_m": 1.5883888195537075
+      },
+      "proposed": {
+        "mae_m": 0.0044697214886419015,
+        "rmse_m": 0.005135803724347173,
+        "p95_abs_m": 0.008233278658661192
+      },
+      "projected_area_relative_error": 3.3835368369528573e-16
+    },
+    {
+      "kind": "hipped",
+      "seed": 103,
+      "test_points": 2000,
+      "fit_points": 567,
+      "model_accepted": true,
+      "selected": "hipped",
+      "bays": 1,
+      "baseline": {
+        "mae_m": 0.8300464288692833,
+        "rmse_m": 0.9608357970064699,
+        "p95_abs_m": 1.5998687824494424
+      },
+      "proposed": {
+        "mae_m": 0.0009072895542074448,
+        "rmse_m": 0.0011109217693818548,
+        "p95_abs_m": 0.002152409974449654
+      },
+      "projected_area_relative_error": 3.3835368369528573e-16
+    },
+    {
+      "kind": "hipped",
+      "seed": 104,
+      "test_points": 2000,
+      "fit_points": 567,
+      "model_accepted": true,
+      "selected": "hipped",
+      "bays": 1,
+      "baseline": {
+        "mae_m": 0.8518496079368505,
+        "rmse_m": 0.9786352299705862,
+        "p95_abs_m": 1.5968983792466331
+      },
+      "proposed": {
+        "mae_m": 0.0026992882120661504,
+        "rmse_m": 0.0034419048553549453,
+        "p95_abs_m": 0.0076673482186293985
+      },
+      "projected_area_relative_error": 1.6917684184764287e-16
+    },
+    {
+      "kind": "hipped",
+      "seed": 105,
+      "test_points": 2000,
+      "fit_points": 567,
+      "model_accepted": true,
+      "selected": "hipped",
+      "bays": 1,
+      "baseline": {
+        "mae_m": 0.8522497169877774,
+        "rmse_m": 0.9796460563469644,
+        "p95_abs_m": 1.5975942445974503
+      },
+      "proposed": {
+        "mae_m": 0.005259512466297046,
+        "rmse_m": 0.006265505919924564,
+        "p95_abs_m": 0.01053442723530793
+      },
+      "projected_area_relative_error": 5.075305255429286e-16
+    },
+    {
+      "kind": "double_gable",
+      "seed": 101,
+      "test_points": 2000,
+      "fit_points": 566,
+      "model_accepted": true,
+      "selected": "gabled",
+      "bays": 2,
+      "baseline": {
+        "mae_m": 0.8643754133062719,
+        "rmse_m": 1.0053944204915704,
+        "p95_abs_m": 1.7370301983270229
+      },
+      "proposed": {
+        "mae_m": 0.002161666592221387,
+        "rmse_m": 0.002227867479418924,
+        "p95_abs_m": 0.0029306499529788256
+      },
+      "projected_area_relative_error": 5.075305255429288e-16
+    },
+    {
+      "kind": "double_gable",
+      "seed": 102,
+      "test_points": 2000,
+      "fit_points": 566,
+      "model_accepted": true,
+      "selected": "hipped",
+      "bays": 2,
+      "baseline": {
+        "mae_m": 0.855047259572614,
+        "rmse_m": 0.9939448212644875,
+        "p95_abs_m": 1.7088004708785463
+      },
+      "proposed": {
+        "mae_m": 0.060148358702837086,
+        "rmse_m": 0.31606768739099067,
+        "p95_abs_m": 0.005816363214461972
+      },
+      "projected_area_relative_error": 5.075305255429288e-16
+    },
+    {
+      "kind": "double_gable",
+      "seed": 103,
+      "test_points": 2000,
+      "fit_points": 566,
+      "model_accepted": true,
+      "selected": "gabled",
+      "bays": 2,
+      "baseline": {
+        "mae_m": 0.8814149785312861,
+        "rmse_m": 1.018438460361091,
+        "p95_abs_m": 1.7364663882831166
+      },
+      "proposed": {
+        "mae_m": 0.001931947653544995,
+        "rmse_m": 0.0024263991449604916,
+        "p95_abs_m": 0.004339526111363057
+      },
+      "projected_area_relative_error": 5.075305255429288e-16
+    },
+    {
+      "kind": "double_gable",
+      "seed": 104,
+      "test_points": 2000,
+      "fit_points": 566,
+      "model_accepted": true,
+      "selected": "hipped",
+      "bays": 2,
+      "baseline": {
+        "mae_m": 0.8616445852396536,
+        "rmse_m": 1.001936596890776,
+        "p95_abs_m": 1.726502534838837
+      },
+      "proposed": {
+        "mae_m": 0.045838305497378246,
+        "rmse_m": 0.26431278088239135,
+        "p95_abs_m": 0.006933744920083029
+      },
+      "projected_area_relative_error": 8.458842092382147e-16
+    },
+    {
+      "kind": "double_gable",
+      "seed": 105,
+      "test_points": 2000,
+      "fit_points": 566,
+      "model_accepted": true,
+      "selected": "gabled",
+      "bays": 2,
+      "baseline": {
+        "mae_m": 0.8526234438326369,
+        "rmse_m": 0.9914701352190395,
+        "p95_abs_m": 1.7171113362873667
+      },
+      "proposed": {
+        "mae_m": 0.0021932716762529127,
+        "rmse_m": 0.0025169201451239478,
+        "p95_abs_m": 0.004171896701058842
+      },
+      "projected_area_relative_error": 5.075305255429288e-16
+    },
+    {
+      "kind": "flat",
+      "seed": 101,
+      "test_points": 2000,
+      "fit_points": 568,
+      "model_accepted": false,
+      "selected": "plane_fallback",
+      "bays": null,
+      "baseline": {
+        "mae_m": 0.0023182795914198024,
+        "rmse_m": 0.0026937737743473193,
+        "p95_abs_m": 0.004683500494483184
+      },
+      "proposed": {
+        "mae_m": 0.0023182795914198024,
+        "rmse_m": 0.0026937737743473193,
+        "p95_abs_m": 0.004683500494483184
+      },
+      "projected_area_relative_error": 3.3835368369528573e-16
+    },
+    {
+      "kind": "flat",
+      "seed": 102,
+      "test_points": 2000,
+      "fit_points": 568,
+      "model_accepted": false,
+      "selected": "plane_fallback",
+      "bays": null,
+      "baseline": {
+        "mae_m": 0.0032438145343854858,
+        "rmse_m": 0.0035905976789993885,
+        "p95_abs_m": 0.005726737298930118
+      },
+      "proposed": {
+        "mae_m": 0.0032438145343854858,
+        "rmse_m": 0.0035905976789993885,
+        "p95_abs_m": 0.005726737298930118
+      },
+      "projected_area_relative_error": 3.3835368369528573e-16
+    },
+    {
+      "kind": "flat",
+      "seed": 103,
+      "test_points": 2000,
+      "fit_points": 568,
+      "model_accepted": false,
+      "selected": "plane_fallback",
+      "bays": null,
+      "baseline": {
+        "mae_m": 0.0020679652463492957,
+        "rmse_m": 0.0025128011502935205,
+        "p95_abs_m": 0.004734231272911415
+      },
+      "proposed": {
+        "mae_m": 0.0020679652463492957,
+        "rmse_m": 0.0025128011502935205,
+        "p95_abs_m": 0.004734231272911415
+      },
+      "projected_area_relative_error": 3.3835368369528573e-16
+    },
+    {
+      "kind": "flat",
+      "seed": 104,
+      "test_points": 2000,
+      "fit_points": 568,
+      "model_accepted": false,
+      "selected": "plane_fallback",
+      "bays": null,
+      "baseline": {
+        "mae_m": 0.0027996999706545863,
+        "rmse_m": 0.003399480120175834,
+        "p95_abs_m": 0.006337558230440976
+      },
+      "proposed": {
+        "mae_m": 0.0027996999706545863,
+        "rmse_m": 0.003399480120175834,
+        "p95_abs_m": 0.006337558230440976
+      },
+      "projected_area_relative_error": 3.3835368369528573e-16
+    },
+    {
+      "kind": "flat",
+      "seed": 105,
+      "test_points": 2000,
+      "fit_points": 568,
+      "model_accepted": false,
+      "selected": "plane_fallback",
+      "bays": null,
+      "baseline": {
+        "mae_m": 0.0022234135077843433,
+        "rmse_m": 0.0025857729692664584,
+        "p95_abs_m": 0.00430693759556533
+      },
+      "proposed": {
+        "mae_m": 0.0022234135077843433,
+        "rmse_m": 0.0025857729692664584,
+        "p95_abs_m": 0.00430693759556533
+      },
+      "projected_area_relative_error": 3.3835368369528573e-16
+    }
+  ],
+  "tree_cap_sensitivity": [
+    {
+      "cap_m": 12,
+      "proposals": 541,
+      "source_above_cap": 509,
+      "additional_cap_affected": 157,
+      "median_display_m": 9.99933074138497,
+      "p95_display_m": 12.0,
+      "max_display_m": 12.0
+    },
+    {
+      "cap_m": 18,
+      "proposals": 541,
+      "source_above_cap": 352,
+      "additional_cap_affected": 19,
+      "median_display_m": 9.99933074138497,
+      "p95_display_m": 17.194480214169886,
+      "max_display_m": 18.0
+    },
+    {
+      "cap_m": 24,
+      "proposals": 541,
+      "source_above_cap": 74,
+      "additional_cap_affected": 0,
+      "median_display_m": 9.99933074138497,
+      "p95_display_m": 17.194480214169886,
+      "max_display_m": 22.893265954010516
+    },
+    {
+      "cap_m": null,
+      "proposals": 541,
+      "source_above_cap": null,
+      "additional_cap_affected": 0,
+      "median_display_m": 9.99933074138497,
+      "p95_display_m": 17.194480214169886,
+      "max_display_m": 22.893265954010516
+    }
+  ],
+  "historic_roof_changes": [
+    {
+      "building": "building_001",
+      "changed_vertices": 6942,
+      "vertices": 7038,
+      "median_height_change_m": 0.43844781643701936,
+      "p95_height_change_m": 0.9015284444843985,
+      "before_source_residual_median_m": 0.14742785573454853,
+      "after_source_residual_median_m": 0.13825109368404753,
+      "method": "connected_roof_planes_with_supported_completion"
+    },
+    {
+      "building": "building_002",
+      "changed_vertices": 2718,
+      "vertices": 2724,
+      "median_height_change_m": 1.2550244620933597,
+      "p95_height_change_m": 3.2516080433443904,
+      "before_source_residual_median_m": 0.888634321248972,
+      "after_source_residual_median_m": 0.1468176351893078,
+      "method": "supported_local_surface_for_complex_roof"
+    },
+    {
+      "building": "building_003",
+      "changed_vertices": 2667,
+      "vertices": 2667,
+      "median_height_change_m": 1.5147099197349974,
+      "p95_height_change_m": 3.5352247928308826,
+      "before_source_residual_median_m": 0.5560667762154026,
+      "after_source_residual_median_m": 0.14761675180375278,
+      "method": "supported_local_surface_for_complex_roof"
+    },
+    {
+      "building": "building_004",
+      "changed_vertices": 570,
+      "vertices": 570,
+      "median_height_change_m": 2.5834464053030217,
+      "p95_height_change_m": 4.3213153592711535,
+      "before_source_residual_median_m": 3.1099393253909113,
+      "after_source_residual_median_m": 0.5467003268537383,
+      "method": "low_support_robust_plane_approximation"
+    },
+    {
+      "building": "building_005",
+      "changed_vertices": 501,
+      "vertices": 501,
+      "median_height_change_m": 1.7282378003590395,
+      "p95_height_change_m": 3.2686278624091756,
+      "before_source_residual_median_m": 1.1769748680234215,
+      "after_source_residual_median_m": 0.10257845161004298,
+      "method": "connected_roof_planes_with_supported_completion"
+    }
+  ],
+  "locations": [
+    {
+      "id": "sydney",
+      "objects": 97,
+      "trees": 0,
+      "extent_m": [
+        250,
+        250
+      ],
+      "glb_mb": 8.220768,
+      "functional_status": "passed"
+    },
+    {
+      "id": "new_york",
+      "objects": 55,
+      "trees": 13,
+      "extent_m": [
+        200,
+        200
+      ],
+      "glb_mb": 24.142728,
+      "functional_status": "passed"
+    },
+    {
+      "id": "althorp_image_only",
+      "objects": 2,
+      "trees": 111,
+      "extent_m": [
+        500,
+        500
+      ],
+      "glb_mb": 16.601364,
+      "functional_status": "passed"
+    }
+  ],
+  "hashes": {
+    "scripts/evaluate_dissertation_20261211.py": "6b7fbc65dd436bd1de5f4b17afcf5baed69a9b23a6827889a497ec8ed681de47",
+    "src/roof_geometry.py": "eceb1de452366c33bda55e788fbb9ab73caf67319c7a87f453cb66dbd9e91442",
+    "src/tree_assets.py": "bd11061178dd13467e762a1e8dd306de13a8aefd42021e15a6ac58dd7195329e",
+    "src/tree_canopies.py": "8301dc46a7d542a7bd3831da0ad074574e217e6df88efe26e2a7c63a29bf3791"
+  }
+}

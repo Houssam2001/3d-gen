@@ -4,16 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Satellite AI Fusion 3D Dashboard</title>
+    <link rel="icon" href="data:,">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <!-- Custom CSS -->
     <link rel="stylesheet" href="/static/index.css">
     <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="/static/vendor/lucide/lucide.js"></script>
 </head>
 <body>
     <div class="app-container">
@@ -25,7 +26,7 @@
                 </div>
                 <div class="brand-text">
                     <h1>Satellite AI Fusion 3D</h1>
-                    <p>Procedural 3D City Builder & AI Panorama Synthesizer</p>
+                    <p>Satellite imagery to approximate 3D scenes</p>
                 </div>
             </div>
             
@@ -65,11 +66,11 @@
                             <input type="number" id="input-lon" step="0.000001" value="-2.7451297" placeholder="e.g. -2.7451297">
                         </div>
                         <div class="input-group">
-                            <label for="input-width">Width (meters)</label>
+                            <label for="input-width">Area width (metres)</label>
                             <input type="number" id="input-width" value="1000" placeholder="e.g. 1000">
                         </div>
                         <div class="input-group">
-                            <label for="input-height">Height (meters)</label>
+                            <label for="input-height">Area length (metres)</label>
                             <input type="number" id="input-height" value="717" placeholder="e.g. 717">
                         </div>
                     </div>
@@ -79,7 +80,7 @@
                     <div class="input-group">
                         <label for="input-address">Address / Place Name</label>
                         <div class="search-box">
-                            <input type="text" id="input-address" placeholder="e.g. Parnham House, Dorset">
+                            <input type="text" id="input-address" placeholder="Place name, latitude/longitude, or full Google Maps URL">
                             <button id="btn-geocode" class="btn btn-secondary">
                                 <i data-lucide="search"></i>
                             </button>
@@ -100,14 +101,24 @@
                             </select>
                         </div>
                         <div class="input-group">
-                            <label for="input-grid">Tile Grid Size</label>
-                            <select id="input-grid">
-                                <option value="3" selected>3 x 3</option>
-                                <option value="5">5 x 5</option>
-                                <option value="7">7 x 7</option>
+                            <label for="building-source">Building source</label>
+                            <select id="building-source">
+                                <option value="auto" selected>Auto (prefer mapped)</option>
+                                <option value="osm">Mapped only</option>
+                                <option value="hybrid">Mapped + image</option>
+                                <option value="heuristic">Image only</option>
                             </select>
                         </div>
                     </div>
+
+                    <div class="input-group-row">
+                        <div class="input-group"><label for="scene-detail">Scene detail</label>
+                            <select id="scene-detail"><option value="enhanced" selected>Enhanced facades</option><option value="basic">Basic geometry</option></select></div>
+                        <div class="input-group"><label for="tree-mode">3D trees</label>
+                            <select id="tree-mode"><option value="auto" selected>Free tree assets</option><option value="off">Off</option></select></div>
+                    </div>
+                    <div class="input-group"><label for="tree-height">Maximum displayed tree height (m)</label>
+                        <input id="tree-height" type="number" min="1" max="60" value="18" step="1"></div>
 
                     <div class="checkbox-group">
                         <label class="checkbox-label">
@@ -124,7 +135,7 @@
                 <div id="map-container">
                     <div id="map"></div>
                     <div class="map-overlay-info">
-                        <i data-lucide="info" size="14"></i> Drag or zoom map. Clicking "Map Area" bounds input.
+                        <i data-lucide="info" size="14"></i> Click or drag the map to choose a location.
                     </div>
                 </div>
 
@@ -159,6 +170,9 @@
                         </div>
                     </div>
                     
+                    <p id="quality-note" style="position:absolute;left:12px;right:12px;top:10px;z-index:2;font-size:12px;color:#cbd5e1;pointer-events:none">Approximate scene. Generated appearance is not observed Street View.</p>
+                    <p id="data-credit" style="position:absolute;left:12px;bottom:46px;max-width:65%;z-index:2;font-size:10px;color:#cbd5e1;pointer-events:none"></p>
+                    <a id="download-glb" class="btn btn-secondary hidden" style="position:absolute;right:12px;bottom:48px;z-index:3" download="scene.glb">Download 3D model</a>
                     <div class="viewport-instructions">
                         <span><b class="control-key">Left Click + Drag</b> Orbit</span>
                         <span><b class="control-key">Right Click + Drag</b> Pan</span>
@@ -182,7 +196,7 @@
             <section class="right-panel card">
                 <div class="card-header">
                     <i data-lucide="image" class="header-icon"></i>
-                    <h2>AI Image Insights</h2>
+                    <h2>Scene Evidence</h2>
                 </div>
                 
                 <div class="right-tabs">
@@ -201,16 +215,16 @@
                             </div>
                         </div>
                         <div class="asset-item">
-                            <h3>Segmented Depth Map</h3>
+                            <h3>Relative Depth Preview</h3>
                             <div class="img-preview-box">
                                 <img id="img-depth" src="" alt="Depth map representation">
                                 <span class="placeholder-text">Not Generated Yet</span>
                             </div>
                         </div>
                         <div class="asset-item">
-                            <h3>Thermal Heat Map</h3>
+                            <h3>Scene Feature Score</h3>
                             <div class="img-preview-box">
-                                <img id="img-heat" src="" alt="Thermal Heat Map representation">
+                                <img id="img-heat" src="" alt="Scene Feature Score representation">
                                 <span class="placeholder-text">Not Generated Yet</span>
                             </div>
                         </div>
@@ -264,14 +278,14 @@
     </div>
 
     <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="/static/vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     
     <!-- Three.js and modules loaded as imports in index.js -->
     <script type="importmap">
         {
             "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+                "three": "/static/vendor/three/three.module.js",
+                "three/addons/": "/static/vendor/three/"
             }
         }
     </script>

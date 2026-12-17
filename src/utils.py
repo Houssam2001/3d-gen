@@ -62,6 +62,14 @@ def geocode_nominatim(query):
     Geocode a place name query to latitude, longitude, and approximate bounding box dimensions in meters.
     """
     import requests
+    from location_input import coordinates_from_text
+    coordinates = coordinates_from_text(query)
+    if coordinates:
+        return {'lat': coordinates[0], 'lon': coordinates[1], 'area_width_m': 500.0,
+                'area_height_m': 500.0, 'display_name': f'{coordinates[0]}, {coordinates[1]}',
+                'location_source': 'explicit_coordinates_or_map_url'}
+    if query.strip().startswith(('https://', 'http://')):
+        return None
     url = "https://nominatim.openstreetmap.org/search"
     headers = {"User-Agent": "satellite-ai-fusion-3d/0.1"}
     params = {"q": query, "format": "json", "limit": 1}
@@ -79,8 +87,8 @@ def geocode_nominatim(query):
                 dy = (bbox[1] - bbox[0]) * 111320.0
                 dx = (bbox[3] - bbox[2]) * (111320.0 * math.cos(math.radians((bbox[0] + bbox[1]) / 2.0)))
                 # Provide a padding buffer to ensure surroundings are captured
-                area_width_m = max(dx * 1.5, 300.0)
-                area_height_m = max(dy * 1.5, 300.0)
+                area_width_m = min(max(dx * 1.5, 300.0), 2000.0)
+                area_height_m = min(max(dy * 1.5, 300.0), 2000.0)
                 
             return {
                 "lat": lat,
@@ -117,3 +125,97 @@ def calculate_dist_m(lat1, lon1, lat2, lon2):
     dy_m = (lat2 - lat1) * 111320.0
     dx_m = (lon2 - lon1) * (111320.0 * math.cos(math.radians((lat1 + lat2) / 2.0)))
     return math.sqrt(dx_m**2 + dy_m**2)
+
+
+class RPC2PinholeCamera:
+    """
+    Legacy camera helper using an assumed affine map from pixels to local metres.
+    No RPC coefficients are consumed or fitted. K and viewing angles are assumed;
+    this helper is not an implementation of SSRecon camera calibration.
+    """
+    def __init__(self, width_px, height_px, metres_per_pixel_x, metres_per_pixel_y, off_nadir_deg=5.0, azimuth_deg=45.0):
+        self.w = float(width_px)
+        self.h = float(height_px)
+        self.m_per_px_x = float(metres_per_pixel_x)
+        self.m_per_px_y = float(metres_per_pixel_y)
+
+        # Physical width & height in meters
+        self.width_m = self.w * self.m_per_px_x
+        self.height_m = self.h * self.m_per_px_y
+
+        # Principal point (center of satellite crop)
+        self.cx = self.w / 2.0
+        self.cy = self.h / 2.0
+
+        # Virtual focal length for satellite overhead perspective (approx 50mm equivalent to preserve orthographic proportions)
+        fov_deg = 45.0
+        self.fx = (self.w / 2.0) / math.tan(math.radians(fov_deg / 2.0))
+        self.fy = (self.h / 2.0) / math.tan(math.radians(fov_deg / 2.0))
+
+        # 3x3 Intrinsic matrix K
+        self.K = np.array([
+            [self.fx, 0.0, self.cx],
+            [0.0, self.fy, self.cy],
+            [0.0, 0.0, 1.0]
+        ], dtype=np.float64)
+
+        self.off_nadir_deg = float(off_nadir_deg)
+        self.azimuth_deg = float(azimuth_deg)
+
+        # Overhead camera position altitude in meters
+        self.altitude_m = max(self.width_m, self.height_m) * 1.5
+
+    def project_3d_to_2d(self, x_m, y_m, z_m):
+        """
+        Project 3D metric coordinates (origin at scene center) to 2D pixel coordinates (u, v).
+        """
+        # Convert metric scene offset to pixel offsets
+        u = self.cx + (x_m / self.m_per_px_x)
+        # In image coordinates, Y goes downwards
+        v = self.cy - (y_m / self.m_per_px_y)
+        return float(u), float(v)
+
+    def unproject_2d_to_3d(self, u_px, v_px, depth_m, base_z_m=0.0):
+        """
+        Back-project 2D pixel coordinates (u, v) with metric depth into 3D metric scene space.
+        """
+        x_m = (float(u_px) - self.cx) * self.m_per_px_x
+        y_m = (self.cy - float(v_px)) * self.m_per_px_y
+        z_m = float(base_z_m) + float(depth_m)
+        return x_m, y_m, z_m
+
+    def get_novel_view_pose(self, yaw_deg, pitch_deg=35.0, distance_m=None):
+        """
+        Compute 4x4 metric camera pose transformation matrix [R | t] for novel view synthesis.
+        """
+        if distance_m is None:
+            distance_m = max(self.width_m, self.height_m) * 0.95
+
+        yaw = math.radians(yaw_deg)
+        pitch = math.radians(pitch_deg)
+
+        cam_x = distance_m * math.cos(pitch) * math.sin(yaw)
+        cam_y = -distance_m * math.cos(pitch) * math.cos(yaw)
+        cam_z = distance_m * math.sin(pitch)
+
+        target = np.array([0.0, 0.0, 5.0], dtype=np.float64)
+        pos = np.array([cam_x, cam_y, cam_z], dtype=np.float64)
+
+        forward = target - pos
+        forward = forward / np.linalg.norm(forward)
+
+        up_temp = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+        right = np.cross(forward, up_temp)
+        if np.linalg.norm(right) < 1e-6:
+            right = np.array([1.0, 0.0, 0.0], dtype=np.float64)
+        else:
+            right = right / np.linalg.norm(right)
+
+        up = np.cross(right, forward)
+        up = up / np.linalg.norm(up)
+
+        R = np.stack([right, up, -forward], axis=1)
+        pose = np.eye(4, dtype=np.float64)
+        pose[:3, :3] = R
+        pose[:3, 3] = pos
+        return pose
