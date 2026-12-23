@@ -1,9 +1,10 @@
 {
   "report": "Satellite_Image_to_3D_Reconstruction_Revised_Report.docx",
-  "sha256": "2dd8885939214b426426f4ec911e2cbaa8d9c7b1fdcb9558efc41e8740a09657",
-  "bytes": 5037897,
+  "sha256": "79f1f6bb0e85359acc1aa7c92bbea39e857d07885830b491d9bb66af51d0aa33",
+  "bytes": 13573651,
   "packaged_on": "2026-12-17",
   "source": "Latest local revised report including supplied meeting records",
   "integrity_check": "Only cover XML changed; bundled LibreOffice renders pages 2\u201342 identically to the preceding report",
-  "cover_design": "Updated typography, teal accents and the embedded Ditchley comparison image"
+  "cover_design": "Updated typography, teal accents and a credited external Althorp House photograph by Daderot (CC0 1.0)",
+  "cover_image_source": "cover_image_source.json"
 }
