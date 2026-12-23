@@ -1,0 +1,75 @@
+"""Restyle only the cover, reusing the report's own Ditchley comparison image."""
+import argparse
+from io import BytesIO
+from pathlib import Path
+from docx import Document
+from docx.shared import Inches, Pt, RGBColor
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from lxml import etree
+
+
+def body_after_abstract(document):
+    children=list(document.element.body)
+    start=next(i for i,e in enumerate(children) if e.tag==qn('w:p') and ''.join(e.xpath('.//w:t/text()'))=='Abstract')
+    return [etree.tostring(e) for e in children[start:]],children[start]
+
+
+def redesign(source,destination):
+    doc=Document(source)
+    original,abstract=body_after_abstract(doc)
+    photo=None
+    for shape in doc.inline_shapes:
+        if 'Ditchley roof geometry at an angle' in shape._inline.docPr.get('descr',''):
+            image_id=shape._inline.graphic.graphicData.pic.blipFill.blip.embed
+            photo=doc.part.related_parts[image_id].blob
+            break
+    if photo is None:
+        raise ValueError('Expected the embedded Ditchley comparison image in the report')
+    # Only remove cover elements before the original Abstract paragraph.
+    for element in list(doc.element.body):
+        if element is abstract:break
+        doc.element.body.remove(element)
+
+    def para(text='',style=None,size=12,bold=False,color='000000',before=0,after=0,font='Cambria'):
+        p=doc.add_paragraph(style=style)
+        abstract.addprevious(p._p)
+        pf=p.paragraph_format;pf.space_before=Pt(before);pf.space_after=Pt(after)
+        pf.line_spacing=1.08;pf.keep_with_next=False;pf.keep_together=True
+        pf.page_break_before=False
+        # Clear inherited title rules on this paragraph without restyling the body.
+        borders=OxmlElement('w:pBdr');bottom=OxmlElement('w:bottom');bottom.set(qn('w:val'),'nil');borders.append(bottom);p._p.get_or_add_pPr().append(borders)
+        if text:
+            r=p.add_run(text);r.font.name=font;r.font.size=Pt(size);r.font.bold=bold;r.font.color.rgb=RGBColor.from_string(color)
+            r.font.italic=False
+        return p
+
+    p=para('POSTGRADUATE PROJECT REPORT',size=9.5,bold=True,color='1D615A',before=20,after=18,font='Arial')
+    spacing=OxmlElement('w:spacing');spacing.set(qn('w:val'),'24');p.runs[0]._r.get_or_add_rPr().append(spacing)
+    para('Satellite Image to 3D\nScene Reconstruction',style='Title',size=31,bold=True,after=14)
+    para('Computational geometry and procedural reconstruction\nof buildings and vegetation',size=13.5,color='465C62',after=27)
+    p=para(after=7);r=p.add_run();r.add_picture(BytesIO(photo),width=Inches(6.43))
+    r._r.xpath('.//wp:docPr')[0].set('descr','Ditchley Park satellite reference and previous and updated roof geometry, reused from the report')
+    para('Ditchley Park satellite reference and reconstructed roof geometry',size=9,color='465C62',after=3,font='Arial')
+    para('Imagery: Esri and contributors. Geometry: OpenStreetMap contributors and Environment Agency, OGL v3.0.',size=8,color='607176',after=33,font='Arial')
+    para('Houssam Machmech',size=20,bold=True,color='1D615A',after=13)
+    p=para(size=11)
+    fields=[('Student number','25058902'),('Project module','UFCF9Y-60-M'),('Supervisor','Ramya Anandan')]
+    p.paragraph_format.tab_stops.add_tab_stop(Inches(1.4))
+    for i,(label,value) in enumerate(fields):
+        if i:p.add_run('\n')
+        a=p.add_run(label+'\t');a.font.name='Arial';a.font.size=Pt(10);a.font.color.rgb=RGBColor.from_string('607176')
+        b=p.add_run(value);b.font.name='Arial';b.font.size=Pt(11);b.font.color.rgb=RGBColor.from_string('142B34')
+    p.paragraph_format.line_spacing=1.55
+    para('University of the West of England, Bristol',size=10,color='607176',before=25,font='Arial')
+    destination=Path(destination);destination.parent.mkdir(parents=True,exist_ok=True);doc.save(destination)
+    restored=Document(destination);after,_=body_after_abstract(restored)
+    assert after==original,'Content after the cover changed'
+    print(f'Created {destination}; all XML from Abstract onward is unchanged')
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--input',required=True,type=Path)
+    parser.add_argument('--output',required=True,type=Path)
+    args=parser.parse_args();redesign(args.input,args.output)
