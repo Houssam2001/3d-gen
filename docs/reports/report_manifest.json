@@ -1,11 +1,12 @@
 {
   "report": "Satellite_Image_to_3D_Reconstruction_Revised_Report.docx",
-  "sha256": "02f438f4d07e5812f5cebb4bc36b7b580e8642334d96f0b6308d54fa313f05e3",
-  "bytes": 13596186,
+  "sha256": "784528246528aea4340f13bceea6159172db1e27dac36b1502d2438a5cb588bf",
+  "bytes": 14372731,
   "packaged_on": "2026-12-17",
   "source": "Latest local revised report including supplied meeting records",
   "integrity_check": "Only cover XML changed; bundled LibreOffice renders pages 2\u201342 identically to the preceding report",
-  "cover_design": "Teal typography, credited Althorp House photograph and official UWE Bristol logo at the top right",
+  "cover_design": "Official UWE logo with side-by-side Althorp reference photograph and actual procedural reconstruction output",
   "cover_image_source": "cover_image_source.json",
-  "logo_source": "uwe_logo_source.json"
+  "logo_source": "uwe_logo_source.json",
+  "outcome_source": "cover_outcome_source.json"
 }

@@ -59,9 +59,26 @@ def redesign(source,destination):
 
     para('Satellite Image to 3D\nScene Reconstruction',style='Title',size=31,bold=True,after=14)
     para('Computational geometry and procedural reconstruction\nof buildings and vegetation',size=13.5,color='465C62',after=27)
-    p=para(after=7);r=p.add_run();r.add_picture(BytesIO(photo),width=Inches(6.43))
-    r._r.xpath('.//wp:docPr')[0].set('descr','Althorp House photographed by Daderot, Wikimedia Commons, CC0 1.0; cover photograph only')
-    para('Althorp House, Northamptonshire',size=9,color='465C62',after=3,font='Arial')
+    table=doc.add_table(rows=1,cols=2)
+    abstract.addprevious(table._tbl);table.autofit=False
+    for cell in table.rows[0].cells:cell.width=Inches(3.215)
+    sources=[(BytesIO(photo),'REFERENCE PHOTOGRAPH','Althorp House photographed by Daderot; cover reference only',{'l':'10000','r':'10000'}),
+             (str(Path(__file__).resolve().parents[1]/'docs/reports/cover_althorp_outcome.png'),'3D RECONSTRUCTION','Actual Althorp procedural reconstruction output; inferred details',{'l':'67334','t':'17341','b':'19798'})]
+    for cell,(source,label,alt,crop) in zip(table.rows[0].cells,sources):
+        p=cell.paragraphs[0];p.paragraph_format.space_after=Pt(7)
+        r=p.add_run(label);r.font.name='Arial';r.font.size=Pt(9);r.font.bold=True;r.font.color.rgb=RGBColor.from_string('1D615A')
+        p=cell.add_paragraph();p.paragraph_format.space_after=Pt(0)
+        shape=p.add_run().add_picture(source,width=Inches(3.10),height=Inches(2.36))
+        shape._inline.xpath('.//wp:docPr')[0].set('descr',alt)
+        fill=shape._inline.xpath('.//pic:blipFill')[0]
+        rect=OxmlElement('a:srcRect')
+        for key,value in crop.items():rect.set(key,value)
+        fill.insert(1,rect)
+        tcPr=cell._tc.get_or_add_tcPr();margins=OxmlElement('w:tcMar')
+        for side in ['top','left','bottom','right']:
+            margin=OxmlElement('w:'+side);margin.set(qn('w:w'),'0');margin.set(qn('w:type'),'dxa');margins.append(margin)
+        tcPr.append(margins)
+    para('Althorp House: reference photograph and reconstructed outcome',size=9,color='465C62',before=8,after=3,font='Arial')
     credit=para(after=22)
     from docx.opc.constants import RELATIONSHIP_TYPE as RT
     link=OxmlElement('w:hyperlink');link.set(qn('r:id'),credit.part.relate_to('https://commons.wikimedia.org/wiki/File:Althorp_House_-_Northamptonshire,_England_-_DSC09297.jpg',RT.HYPERLINK,is_external=True))

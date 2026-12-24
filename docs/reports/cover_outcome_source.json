@@ -1,0 +1,9 @@
+{
+  "file": "cover_althorp_outcome.png",
+  "source": "outputs/althorp_roof_refinement/architecture_visual.png",
+  "project_run": "20261109_althorp_architecture",
+  "role": "Actual Althorp 3D reconstruction outcome displayed beside an independent reference photograph",
+  "display": "Native Word crop selects the After model viewport; source pixels are unchanged",
+  "limitations": "Different viewpoints; procedural facade details are inferred rather than a measured architectural record",
+  "sha256": "a8c558b755d31c7d7453d9b9476144317427f96d287a4994a8fdb057b4407c51"
+}

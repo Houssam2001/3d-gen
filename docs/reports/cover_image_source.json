@@ -12,5 +12,5 @@
   ],
   "sha256": "c1e7701beb66789359fadb539e3cbb46e0367aebde60ca723ffa146743a06007",
   "role": "Cover photograph only; not an evaluation input",
-  "modifications": "Original JPEG embedded without modification; displayed at reduced size"
+  "modifications": "Original JPEG embedded unchanged; native Word display crop trims the sides to fit the cover comparison"
 }
