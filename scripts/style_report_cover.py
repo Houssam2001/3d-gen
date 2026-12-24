@@ -63,7 +63,7 @@ def redesign(source,destination):
     abstract.addprevious(table._tbl);table.autofit=False
     for cell in table.rows[0].cells:cell.width=Inches(3.215)
     sources=[(BytesIO(photo),'REFERENCE PHOTOGRAPH','Althorp House photographed by Daderot; cover reference only',{'l':'10000','r':'10000'}),
-             (str(Path(__file__).resolve().parents[1]/'docs/reports/cover_althorp_outcome.png'),'3D RECONSTRUCTION','Actual Althorp procedural reconstruction output; inferred details',{'l':'67334','t':'17341','b':'19798'})]
+             (str(Path(__file__).resolve().parents[1]/'docs/reports/cover_althorp_outcome.png'),'3D RECONSTRUCTION','Actual Althorp procedural reconstruction output; inferred details',{})]
     for cell,(source,label,alt,crop) in zip(table.rows[0].cells,sources):
         p=cell.paragraphs[0];p.paragraph_format.space_after=Pt(7)
         r=p.add_run(label);r.font.name='Arial';r.font.size=Pt(9);r.font.bold=True;r.font.color.rgb=RGBColor.from_string('1D615A')

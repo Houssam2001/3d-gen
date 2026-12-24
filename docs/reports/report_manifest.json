@@ -1,7 +1,7 @@
 {
   "report": "Satellite_Image_to_3D_Reconstruction_Revised_Report.docx",
-  "sha256": "784528246528aea4340f13bceea6159172db1e27dac36b1502d2438a5cb588bf",
-  "bytes": 14372731,
+  "sha256": "07f557b155c3602bcd172f5ea8c8e33ef91941dbe31f6d299a97a9dd87b878a0",
+  "bytes": 14627629,
   "packaged_on": "2026-12-17",
   "source": "Latest local revised report including supplied meeting records",
   "integrity_check": "Only cover XML changed; bundled LibreOffice renders pages 2\u201342 identically to the preceding report",

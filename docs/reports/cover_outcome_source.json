@@ -3,7 +3,13 @@
   "source": "outputs/althorp_roof_refinement/architecture_visual.png",
   "project_run": "20261109_althorp_architecture",
   "role": "Actual Althorp 3D reconstruction outcome displayed beside an independent reference photograph",
-  "display": "Native Word crop selects the After model viewport; source pixels are unchanged",
+  "display": "Standalone PNG extracted from the After model viewport only; no comparison panels or captions included",
   "limitations": "Different viewpoints; procedural facade details are inferred rather than a measured architectural record",
-  "sha256": "a8c558b755d31c7d7453d9b9476144317427f96d287a4994a8fdb057b4407c51"
+  "sha256": "6c4039c2b8bc538031db939bccb5bdd711bf36d140e4c1f14c1b60d4eb3ffb23",
+  "extraction_pixels": {
+    "left": 1177,
+    "top": 120,
+    "width": 570,
+    "height": 435
+  }
 }
