@@ -39,6 +39,24 @@ def redesign(source,destination):
 
     p=para('POSTGRADUATE PROJECT REPORT',size=9.5,bold=True,color='1D615A',before=20,after=18,font='Arial')
     spacing=OxmlElement('w:spacing');spacing.set(qn('w:val'),'24');p.runs[0]._r.get_or_add_rPr().append(spacing)
+    # A cover-only floating logo leaves the existing text flow untouched.
+    logo=Path(__file__).resolve().parents[1]/'docs/reports/uwe_bristol_logo.png'
+    shape=p.add_run().add_picture(str(logo),width=Inches(1.58))
+    inline=shape._inline
+    anchor=OxmlElement('wp:anchor')
+    for key,value in {'distT':'0','distB':'0','distL':'0','distR':'0','simplePos':'0','relativeHeight':'251658240','behindDoc':'0','locked':'0','layoutInCell':'1','allowOverlap':'1'}.items():anchor.set(key,value)
+    simple=OxmlElement('wp:simplePos');simple.set('x','0');simple.set('y','0');anchor.append(simple)
+    for direction,offset in [('H',6.0),('V',0.0)]:
+        pos=OxmlElement('wp:position'+direction);pos.set('relativeFrom','page')
+        val=OxmlElement('wp:posOffset');val.text=str(int(Inches(offset)));pos.append(val);anchor.append(pos)
+    anchor.append(inline.find(qn('wp:extent')))
+    anchor.append(OxmlElement('wp:wrapNone'))
+    prop=inline.find(qn('wp:docPr'));prop.set('descr','Official UWE Bristol logo, sourced from uwe.ac.uk');anchor.append(prop)
+    frame=inline.find(qn('wp:cNvGraphicFramePr'))
+    if frame is not None:anchor.append(frame)
+    anchor.append(inline.find(qn('a:graphic')))
+    inline.getparent().replace(inline,anchor)
+
     para('Satellite Image to 3D\nScene Reconstruction',style='Title',size=31,bold=True,after=14)
     para('Computational geometry and procedural reconstruction\nof buildings and vegetation',size=13.5,color='465C62',after=27)
     p=para(after=7);r=p.add_run();r.add_picture(BytesIO(photo),width=Inches(6.43))

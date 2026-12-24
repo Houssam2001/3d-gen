@@ -1,0 +1,11 @@
+{
+  "organisation": "University of the West of England, Bristol",
+  "source_page": "https://www.uwe.ac.uk/",
+  "asset_url": "https://www.uwe.ac.uk/assets/img/logo.svg",
+  "usage_guidance": "https://www.uwe.ac.uk/-/media/uwe/documents/research/uwe-bristol-logo-usage-standards.pdf",
+  "role": "Institutional identification on dissertation cover only",
+  "original_file": "uwe_bristol_logo.svg",
+  "embedded_file": "uwe_bristol_logo.png",
+  "conversion": "Official SVG rasterised at 600 dpi without recolouring or distortion",
+  "sha256": "0f10406e99c6a91fb4bea20f1c952f7bec3395febfc83ab51ca13f8f6ec78bc7"
+}
